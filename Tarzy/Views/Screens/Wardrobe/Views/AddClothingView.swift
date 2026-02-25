@@ -13,9 +13,11 @@ struct AddClothingView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: AddClothingViewModel
+    var onDelete: (() -> Void)? = nil
 
-    init(item: ClothingItem? = nil) {
+    init(item: ClothingItem? = nil, onDelete: (() -> Void)? = nil) {
         _viewModel = State(initialValue: AddClothingViewModel(item: item))
+        self.onDelete = onDelete
     }
 
     var body: some View {
@@ -49,6 +51,17 @@ struct AddClothingView: View {
                         }
                     }
                 }
+
+                if viewModel.isEditMode {
+                    Section {
+                        Button(role: .destructive) {
+                            viewModel.showingDeleteAlert = true
+                        } label: {
+                            Text("Delete Item")
+                                .frame(maxWidth: .infinity, alignment: .center)
+                        }
+                    }
+                }
             }
             .navigationTitle(viewModel.navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
@@ -66,6 +79,16 @@ struct AddClothingView: View {
             }
             .onChange(of: viewModel.selectedPhoto) { _, newValue in
                 Task { await viewModel.loadPhoto(from: newValue) }
+            }
+            .alert("Delete Item?", isPresented: $viewModel.showingDeleteAlert) {
+                Button("Cancel", role: .cancel) { }
+                Button("Delete", role: .destructive) {
+                    viewModel.deleteItem(context: modelContext)
+                    dismiss()
+                    onDelete?()
+                }
+            } message: {
+                Text("This action cannot be undone.")
             }
         }
     }

@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import SwiftData
 
 @Observable
 class ClothingDetailViewModel {
@@ -16,7 +15,6 @@ class ClothingDetailViewModel {
     
     // UI State
     var showingEditSheet = false
-    var showingDeleteAlert = false
     
     // MARK: - Computed Properties
     var itemImage: UIImage? {
@@ -26,16 +24,5 @@ class ClothingDetailViewModel {
     // MARK: - Init
     init(item: ClothingItem) {
         self.item = item
-    }
-    
-    // MARK: - Actions
-    func deleteItem(context: ModelContext, dismiss: DismissAction) {
-        // delete the actual image from the disk
-        ImageService.shared.deleteImage(filename: item.imagePath)
-        
-        // delete the record from SwiftData
-        context.delete(item)
-        
-        dismiss()
     }
 }

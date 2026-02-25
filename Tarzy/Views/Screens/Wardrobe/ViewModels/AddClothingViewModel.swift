@@ -19,6 +19,7 @@ class AddClothingViewModel {
     var selectedPhoto: PhotosPickerItem?
     var selectedImage: UIImage?
     var itemToEdit: ClothingItem?
+    var showingDeleteAlert = false
     
     // MARK: - Computed Properties
     var isEditMode: Bool {
@@ -103,5 +104,10 @@ class AddClothingViewModel {
         )
         context.insert(item)
     }
+    
+    func deleteItem(context: ModelContext) {
+        guard let item = itemToEdit else { return }
+        ImageService.shared.deleteImage(filename: item.imagePath)
+        context.delete(item)
+    }
 }
-

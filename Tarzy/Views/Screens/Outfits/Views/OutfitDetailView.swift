@@ -23,13 +23,32 @@ struct OutfitDetailView: View {
                     .padding(.horizontal)
                     .shadow(color: .black.opacity(0.08), radius: 10, y: 5)
 
-                // MARK: - Actions & Stats
-                VStack(spacing: 20) {
+                // MARK: - Name & Tags
+                VStack(spacing: 16) {
                     Text(outfit.name)
                         .font(.title2)
                         .fontWeight(.bold)
                         .multilineTextAlignment(.center)
 
+                    HStack(spacing: 12) {
+                        if let season = outfit.season {
+                            DetailChip(icon: season.icon, title: season.rawValue, color: season.color)
+                        } else {
+                            DetailChip(icon: "globe", title: "All Seasons", color: .gray)
+                        }
+
+                        if let occasion = outfit.occasion {
+                            DetailChip(icon: occasion.icon, title: occasion.rawValue, color: .blue)
+                        } else {
+                            DetailChip(icon: "star", title: "Any Occasion", color: .gray)
+                        }
+                    }
+                }
+
+                Divider().padding(.horizontal)
+
+                // MARK: - Stats & Button
+                VStack(spacing: 20) {
                     HStack(spacing: 40) {
                         StatView(value: "\(outfit.wearCount)", label: "Times Worn")
                         Divider().frame(height: 35)
@@ -75,23 +94,6 @@ struct OutfitDetailView: View {
                     }
                 }
 
-                Divider().padding(.horizontal)
-
-                // MARK: - Details (Tags)
-                HStack(spacing: 12) {
-                    if let season = outfit.season {
-                        DetailChip(icon: season.icon, title: season.rawValue, color: season.color)
-                    } else {
-                        DetailChip(icon: "globe", title: "All Seasons", color: .gray)
-                    }
-
-                    if let occasion = outfit.occasion {
-                        DetailChip(icon: occasion.icon, title: occasion.rawValue, color: .blue)
-                    } else {
-                        DetailChip(icon: "star", title: "Any Occasion", color: .gray)
-                    }
-                }
-
                 // MARK: - Items List
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Items in this Look")
@@ -124,6 +126,7 @@ struct OutfitDetailView: View {
                                             .foregroundStyle(.primary)
                                     }
                                 }
+                                .buttonStyle(.plain)
                             }
                         }
                         .padding(.horizontal)

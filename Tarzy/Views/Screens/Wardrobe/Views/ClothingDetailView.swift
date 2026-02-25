@@ -19,26 +19,102 @@ struct ClothingDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) {
-                itemImage
+            VStack(spacing: 24) {
 
-                VStack(alignment: .leading, spacing: 24) {
-                    headerSection
-                    Divider()
-                    statsSection
-                    Divider()
-
-                    Button(role: .destructive) {
-                        viewModel.showingDeleteAlert = true
-                    } label: {
-                        Label("Delete Item", systemImage: "trash")
+                // MARK: - Hero Image Card
+                Group {
+                    if let image = viewModel.itemImage {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
                             .frame(maxWidth: .infinity)
+                            .frame(height: 300)
+                            .clipped()
+                    } else {
+                        Rectangle()
+                            .fill(Color(.systemGray5))
+                            .frame(height: 300)
+                            .overlay {
+                                Image(systemName: "photo")
+                                    .font(.system(size: 64))
+                                    .foregroundStyle(.secondary)
+                            }
                     }
-                    .buttonStyle(.bordered)
-                    .padding(.bottom, 8)
                 }
-                .padding(20)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .padding(.horizontal)
+                .shadow(color: .black.opacity(0.08), radius: 10, y: 5)
+
+                // MARK: - Name & Tags
+                VStack(spacing: 16) {
+                    Text(viewModel.item.name)
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .multilineTextAlignment(.center)
+
+                    HStack(spacing: 8) {
+                        DetailChip(
+                            icon: nil,
+                            title: viewModel.item.category.rawValue,
+                            color: viewModel.item.category.color
+                        )
+                        if let season = viewModel.item.season {
+                            DetailChip(
+                                icon: season.icon,
+                                title: season.rawValue,
+                                color: season.color
+                            )
+                        }
+                    }
+                }
+
+                Divider().padding(.horizontal)
+
+                // MARK: - Stats
+                HStack(spacing: 40) {
+                    StatView(value: "\(viewModel.item.usageCount)", label: "Outfits")
+                    Divider().frame(height: 35)
+                    StatView(value: "\(viewModel.item.totalWearCount)", label: "Times Worn")
+                }
+
+                // MARK: - Outfits with this Item
+                if !viewModel.item.outfits.isEmpty {
+                    Divider().padding(.horizontal)
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Outfits with this Item")
+                            .font(.headline)
+                            .padding(.horizontal)
+                            .padding(.top, 10)
+
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 15) {
+                                ForEach(viewModel.item.outfits) { outfit in
+                                    NavigationLink {
+                                        OutfitDetailView(outfit: outfit)
+                                    } label: {
+                                        VStack(spacing: 6) {
+                                            OutfitCard(outfit: outfit, showName: false, isCompact: true)
+                                                .frame(width: 110, height: 140)
+                                                .clipped()
+                                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                            Text(outfit.name)
+                                                .font(.caption)
+                                                .lineLimit(1)
+                                                .frame(width: 110)
+                                                .foregroundStyle(.primary)
+                                        }
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.horizontal)
+                            .padding(.bottom, 20)
+                        }
+                    }
+                }
             }
+            .padding(.vertical)
         }
         .navigationTitle("Item Details")
         .navigationBarTitleDisplayMode(.inline)
@@ -49,88 +125,9 @@ struct ClothingDetailView: View {
             }
         }
         .sheet(isPresented: $viewModel.showingEditSheet) {
-            AddClothingView(item: viewModel.item)
+            AddClothingView(item: viewModel.item, onDelete: {
+                dismiss()
+            })
         }
-        .alert("Delete Item?", isPresented: $viewModel.showingDeleteAlert) {
-            Button("Cancel", role: .cancel) { }
-            Button("Delete", role: .destructive) {
-                viewModel.deleteItem(context: modelContext, dismiss: dismiss)
-            }
-        } message: {
-            Text("This action cannot be undone.")
-        }
-    }
-
-    private var itemImage: some View {
-        Group {
-            if let image = viewModel.itemImage {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 320)
-                    .clipped()
-            } else {
-                Rectangle()
-                    .fill(Color(.systemGray5))
-                    .frame(height: 320)
-                    .overlay {
-                        Image(systemName: "photo")
-                            .font(.system(size: 64))
-                            .foregroundStyle(.secondary)
-                    }
-            }
-        }
-    }
-
-    private var headerSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(viewModel.item.name)
-                .font(.title2)
-                .fontWeight(.bold)
-
-            HStack(spacing: 8) {
-                DetailChip(
-                    icon: nil,
-                    title: viewModel.item.category.rawValue,
-                    color: viewModel.item.category.color
-                )
-                if let season = viewModel.item.season {
-                    DetailChip(
-                        icon: season.icon,
-                        title: season.rawValue,
-                        color: season.color
-                    )
-                }
-            }
-        }
-    }
-
-    private var statsSection: some View {
-        HStack(spacing: 0) {
-            statItem(value: "\(viewModel.item.usageCount)", label: "Outfits", icon: "tshirt.fill")
-            Divider().frame(height: 40)
-            statItem(value: "\(viewModel.item.totalWearCount)", label: "Times Worn", icon: "repeat")
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
-        .background(Color(.systemGray6))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
-
-    private func statItem(value: String, label: String, icon: String) -> some View {
-        VStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Text(value)
-                .font(.title2)
-                .fontWeight(.bold)
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
     }
 }
