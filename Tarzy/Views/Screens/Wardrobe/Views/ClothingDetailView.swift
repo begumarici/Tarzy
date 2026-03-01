@@ -78,15 +78,36 @@ struct ClothingDetailView: View {
                 }
 
                 // MARK: - Outfits with this Item
-                if !viewModel.item.outfits.isEmpty {
-                    Divider().padding(.horizontal)
+                Divider().padding(.horizontal)
 
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Outfits with this Item")
-                            .font(.headline)
-                            .padding(.horizontal)
-                            .padding(.top, 10)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Outfits with this Item")
+                        .font(.headline)
+                        .padding(.horizontal)
+                        .padding(.top, 10)
 
+                    if viewModel.item.outfits.isEmpty {
+                        HStack(spacing: 12) {
+                            Image(systemName: "rectangle.stack")
+                                .font(.title2)
+                                .foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("No outfits yet")
+                                    .font(.subheadline)
+                                    .fontWeight(.medium)
+                                    .foregroundStyle(.primary)
+                                Text("This item hasn't been added to any outfit.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                        .background(Color(.systemGray6))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .padding(.horizontal)
+                        .padding(.bottom, 12)
+                    } else {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 15) {
                                 ForEach(viewModel.item.outfits) { outfit in

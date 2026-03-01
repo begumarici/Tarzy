@@ -101,36 +101,59 @@ struct OutfitDetailView: View {
                         .padding(.horizontal)
                         .padding(.top, 10)
 
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 15) {
-                            ForEach(outfit.clothingItems) { item in
-                                NavigationLink {
-                                    ClothingDetailView(item: item)
-                                } label: {
-                                    VStack {
-                                        if let image = viewModel.itemImage(for: item) {
-                                            Image(uiImage: image)
-                                                .resizable()
-                                                .scaledToFill()
-                                                .frame(width: 90, height: 90)
-                                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                                .overlay(
-                                                    RoundedRectangle(cornerRadius: 12)
-                                                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-                                                )
-                                        }
-                                        Text(item.name)
-                                            .font(.caption)
-                                            .lineLimit(1)
-                                            .frame(width: 90)
-                                            .foregroundStyle(.primary)
-                                    }
-                                }
-                                .buttonStyle(.plain)
+                    if outfit.clothingItems.isEmpty {
+                        HStack(spacing: 12) {
+                            Image(systemName: "tshirt")
+                                .font(.title2)
+                                .foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("No items in this outfit")
+                                    .font(.subheadline)
+                                    .fontWeight(.medium)
+                                    .foregroundStyle(.primary)
+                                Text("The items may have been deleted.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
                             }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                        .background(Color(.systemGray6))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
                         .padding(.horizontal)
-                        .padding(.bottom, 20)
+                        .padding(.bottom, 12)
+                    } else {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 15) {
+                                ForEach(outfit.clothingItems) { item in
+                                    NavigationLink {
+                                        ClothingDetailView(item: item)
+                                    } label: {
+                                        VStack {
+                                            if let image = viewModel.itemImage(for: item) {
+                                                Image(uiImage: image)
+                                                    .resizable()
+                                                    .scaledToFill()
+                                                    .frame(width: 90, height: 90)
+                                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                                                    .overlay(
+                                                        RoundedRectangle(cornerRadius: 12)
+                                                            .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                                                    )
+                                            }
+                                            Text(item.name)
+                                                .font(.caption)
+                                                .lineLimit(1)
+                                                .frame(width: 90)
+                                                .foregroundStyle(.primary)
+                                        }
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.horizontal)
+                            .padding(.bottom, 20)
+                        }
                     }
                 }
             }
