@@ -26,12 +26,14 @@ struct AddClothingView: View {
                 Section {
                     VStack(spacing: 16) {
                         imagePreview
+
                         PhotosPicker(selection: $viewModel.selectedPhoto, matching: .images) {
                             Label(viewModel.isEditMode ? "Change Photo" : "Choose Photo",
                                   systemImage: "photo.on.rectangle")
                             .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
+                        .disabled(viewModel.isProcessingImage)
                     }
                 }
 
@@ -96,12 +98,30 @@ struct AddClothingView: View {
     // MARK: - Image Preview
     @ViewBuilder
     private var imagePreview: some View {
-        if let image = viewModel.selectedImage {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
+        if viewModel.isProcessingImage {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(.systemGray6))
                 .frame(height: 200)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay {
+                    VStack(spacing: 12) {
+                        ProgressView()
+                            .scaleEffect(1.2)
+                        Text("Removing background...")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+        } else if let image = viewModel.selectedImage {
+            ZStack {
+                CheckerboardPattern()
+                    .frame(height: 200)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 200)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
         } else if viewModel.isEditMode,
                   let item = viewModel.itemToEdit,
                   let existingImage = ImageService.shared.loadImage(filename: item.imagePath) {
@@ -129,5 +149,25 @@ struct AddClothingView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+    }
+}
+
+// MARK: - Checkerboard Pattern
+struct CheckerboardPattern: View {
+    var body: some View {
+        Canvas { context, size in
+            let tileSize: CGFloat = 10
+            let cols = Int(size.width / tileSize) + 1
+            let rows = Int(size.height / tileSize) + 1
+            for row in 0..<rows {
+                for col in 0..<cols {
+                    let isLight = (row + col) % 2 == 0
+                    let color: Color = isLight ? Color(.systemGray5) : Color(.systemGray4)
+                    let rect = CGRect(x: CGFloat(col) * tileSize, y: CGFloat(row) * tileSize,
+                                     width: tileSize, height: tileSize)
+                    context.fill(Path(rect), with: .color(color))
+                }
+            }
+        }
     }
 }

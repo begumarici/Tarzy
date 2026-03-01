@@ -8,6 +8,9 @@
 import SwiftUI
 import PhotosUI
 import SwiftData
+import Vision
+import CoreImage
+import CoreImage.CIFilterBuiltins
 
 @Observable
 class AddClothingViewModel {
@@ -20,6 +23,7 @@ class AddClothingViewModel {
     var selectedImage: UIImage?
     var itemToEdit: ClothingItem?
     var showingDeleteAlert = false
+    var isProcessingImage = false
     
     // MARK: - Computed Properties
     var isEditMode: Bool {
@@ -34,7 +38,7 @@ class AddClothingViewModel {
         if isEditMode {
             return !name.isEmpty
         } else {
-            return selectedImage != nil && !name.isEmpty
+            return selectedImage != nil && !name.isEmpty && !isProcessingImage
         }
     }
     
@@ -54,12 +58,56 @@ class AddClothingViewModel {
         do {
             if let data = try await newItem.loadTransferable(type: Data.self),
                let image = UIImage(data: data) {
+                await MainActor.run { isProcessingImage = true }
+                let result = await removeBackground(from: image)
                 await MainActor.run {
-                    self.selectedImage = image
+                    self.selectedImage = result
+                    self.isProcessingImage = false
                 }
             }
         } catch {
+            await MainActor.run { isProcessingImage = false }
         }
+    }
+
+    private func removeBackground(from image: UIImage) async -> UIImage {
+        let normalized = image.normalizedOrientation()
+        guard let cgImage = normalized.cgImage else { return image }
+        
+        do {
+            let request = VNGenerateForegroundInstanceMaskRequest()
+            let handler = VNImageRequestHandler(cgImage: cgImage)
+            try handler.perform([request])
+            
+            guard let result = request.results?.first else { return normalized }
+            
+            let maskPixelBuffer = try result.generateScaledMaskForImage(forInstances: result.allInstances, from: handler)
+            return applyMask(maskPixelBuffer, to: normalized)
+        } catch {
+            return normalized
+        }
+    }
+    
+    private func applyMask(_ mask: CVPixelBuffer, to image: UIImage) -> UIImage {
+        guard let ciImage = CIImage(image: image) else { return image }
+        let maskCIImage = CIImage(cvPixelBuffer: mask)
+        
+        let scaleX = ciImage.extent.width / maskCIImage.extent.width
+        let scaleY = ciImage.extent.height / maskCIImage.extent.height
+        let scaledMask = maskCIImage.transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
+        
+        let filter = CIFilter.blendWithMask()
+        filter.inputImage = ciImage
+        filter.maskImage = scaledMask
+        filter.backgroundImage = CIImage.empty()
+        
+        let context = CIContext()
+        guard let outputCIImage = filter.outputImage,
+              let cgImage = context.createCGImage(outputCIImage, from: ciImage.extent) else {
+            return image
+        }
+        
+        return UIImage(cgImage: cgImage)
     }
 
     func saveItem(context: ModelContext, dismiss: DismissAction) {
@@ -109,5 +157,17 @@ class AddClothingViewModel {
         guard let item = itemToEdit else { return }
         ImageService.shared.deleteImage(filename: item.imagePath)
         context.delete(item)
+    }
+}
+
+// MARK: - UIImage Orientation Extension
+extension UIImage {
+    func normalizedOrientation() -> UIImage {
+        guard imageOrientation != .up else { return self }
+        UIGraphicsBeginImageContextWithOptions(size, false, scale)
+        draw(in: CGRect(origin: .zero, size: size))
+        let normalized = UIGraphicsGetImageFromCurrentImageContext()
+        UIGraphicsEndImageContext()
+        return normalized ?? self
     }
 }

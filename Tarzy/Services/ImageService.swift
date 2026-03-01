@@ -39,21 +39,31 @@ class ImageService {
         // resize 10mb -> 200kb
         let resizedImage = resizeImage(image)
         
-        // to jpeg
-        guard let imageData = resizedImage.jpegData(compressionQuality: compressionQuality) else {
-            return nil
-        }
+        // Use PNG if image has transparency (background removed), JPEG otherwise
+        let hasTransparency = imageHasTransparency(resizedImage)
         
-        // unique filename
-        let filename = "\(UUID().uuidString).jpg"
-        let fileURL = imagesDirectory.appendingPathComponent(filename)
-        
-        // save
-        do {
-            try imageData.write(to: fileURL)
-            return filename
-        } catch {
-            return nil
+        if hasTransparency {
+            guard let imageData = resizedImage.pngData() else { return nil }
+            let filename = "\(UUID().uuidString).png"
+            let fileURL = imagesDirectory.appendingPathComponent(filename)
+            do {
+                try imageData.write(to: fileURL)
+                return filename
+            } catch {
+                return nil
+            }
+        } else {
+            guard let imageData = resizedImage.jpegData(compressionQuality: compressionQuality) else {
+                return nil
+            }
+            let filename = "\(UUID().uuidString).jpg"
+            let fileURL = imagesDirectory.appendingPathComponent(filename)
+            do {
+                try imageData.write(to: fileURL)
+                return filename
+            } catch {
+                return nil
+            }
         }
     }
     
@@ -88,7 +98,13 @@ class ImageService {
         return saveImage(newImage)
     }
     
-    // MARK: - Helper
+    // MARK: - Helpers
+    private func imageHasTransparency(_ image: UIImage) -> Bool {
+        guard let cgImage = image.cgImage else { return false }
+        let alpha = cgImage.alphaInfo
+        return alpha == .first || alpha == .last || alpha == .premultipliedFirst || alpha == .premultipliedLast
+    }
+    
     private func resizeImage(_ image: UIImage) -> UIImage {
         let size = image.size
         
