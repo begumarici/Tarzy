@@ -17,19 +17,17 @@ struct OutfitSelectionView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    FilterChip(title: "All", icon: "square.grid.2x2", isSelected: viewModel.selectedCategory == nil, color: .gray) {
-                        withAnimation { viewModel.selectCategory(nil) }
-                    }
-                    ForEach(ClothingCategory.allCases, id: \.self) { category in
-                        FilterChip(title: category.rawValue, isSelected: viewModel.selectedCategory == category, color: category.color) {
-                            withAnimation { viewModel.selectCategory(category) }
-                        }
-                    }
-                }
-                .padding()
-            }
+            FilterScrollView(
+                items: ClothingCategory.allCases,
+                selectedItem: viewModel.selectedCategory,
+                allTitle: "All",
+                allIcon: "square.grid.2x2",
+                onSelectAll: { withAnimation { viewModel.selectCategory(nil) } },
+                itemTitle: { $0.rawValue },
+                itemIcon: { _ in nil },
+                itemColor: { $0.color },
+                onSelectItem: { category in withAnimation { viewModel.selectCategory(category) } }
+            )
             .background(Color(.systemBackground))
 
             Divider()

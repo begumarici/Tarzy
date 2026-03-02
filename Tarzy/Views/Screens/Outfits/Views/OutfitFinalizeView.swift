@@ -50,7 +50,7 @@ struct OutfitFinalizeView: View {
                 TextField("Name (e.g. Summer Date)", text: nameBinding)
                 
                 Picker("Season", selection: seasonBinding) {
-                    Text("None").tag(Season?.none)
+                    Label("All Seasons", systemImage: "globe").tag(Season?.none)
                     ForEach(Season.allCases, id: \.self) { season in
                         Label(season.rawValue, systemImage: season.icon)
                             .tag(Season?.some(season))
@@ -58,7 +58,7 @@ struct OutfitFinalizeView: View {
                 }
                 
                 Picker("Occasion", selection: occasionBinding) {
-                    Text("None").tag(Occasion?.none)
+                    Label("All Occasions", systemImage: "star.square").tag(Occasion?.none)
                     ForEach(Occasion.allCases, id: \.self) { occasion in
                         Label(occasion.rawValue, systemImage: occasion.icon)
                             .tag(Occasion?.some(occasion))

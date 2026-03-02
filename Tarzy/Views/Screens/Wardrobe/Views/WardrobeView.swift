@@ -23,38 +23,32 @@ struct WardrobeView: View {
                 if !items.isEmpty {
                     VStack(spacing: 0) {
                         // Category Filter
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                FilterChip(title: "All", icon: "square.grid.2x2", isSelected: viewModel.selectedCategory == nil, color: .gray) {
-                                    viewModel.selectedCategory = nil
-                                }
-                                ForEach(ClothingCategory.allCases, id: \.self) { category in
-                                    FilterChip(title: category.rawValue, isSelected: viewModel.selectedCategory == category, color: category.color) {
-                                        viewModel.selectCategory(category)
-                                    }
-                                }
-                            }
-                            .padding(.horizontal)
-                            .padding(.vertical, 10)
-                        }
+                        FilterScrollView(
+                            items: ClothingCategory.allCases,
+                            selectedItem: viewModel.selectedCategory,
+                            allTitle: "All",
+                            allIcon: "square.grid.2x2",
+                            onSelectAll: { viewModel.selectedCategory = nil },
+                            itemTitle: { $0.rawValue },
+                            itemIcon: { _ in nil },
+                            itemColor: { $0.color },
+                            onSelectItem: { viewModel.selectCategory($0) }
+                        )
 
                         Divider()
 
                         // Season Filter
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                FilterChip(title: "All Seasons", icon: "globe", isSelected: viewModel.selectedSeason == nil, color: .gray) {
-                                    viewModel.selectedSeason = nil
-                                }
-                                ForEach(Season.allCases, id: \.self) { season in
-                                    FilterChip(title: season.rawValue, icon: season.icon, isSelected: viewModel.selectedSeason == season, color: season.color) {
-                                        viewModel.selectSeason(season)
-                                    }
-                                }
-                            }
-                            .padding(.horizontal)
-                            .padding(.vertical, 10)
-                        }
+                        FilterScrollView(
+                            items: Season.allCases,
+                            selectedItem: viewModel.selectedSeason,
+                            allTitle: "All Seasons",
+                            allIcon: "globe",
+                            onSelectAll: { viewModel.selectedSeason = nil },
+                            itemTitle: { $0.rawValue },
+                            itemIcon: { $0.icon },
+                            itemColor: { $0.color },
+                            onSelectItem: { viewModel.selectSeason($0) }
+                        )
 
                         Divider()
                     }

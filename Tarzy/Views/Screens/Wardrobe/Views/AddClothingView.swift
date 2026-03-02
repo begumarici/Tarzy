@@ -47,7 +47,7 @@ struct AddClothingView: View {
                     }
 
                     Picker("Season", selection: $viewModel.season) {
-                        Text("None").tag(Season?.none)
+                        Label("All Seasons", systemImage: "globe").tag(Season?.none)
                         ForEach(Season.allCases, id: \.self) { season in
                             Label(season.rawValue, systemImage: season.icon).tag(Season?.some(season))
                         }

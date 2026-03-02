@@ -25,38 +25,32 @@ struct OutfitListView: View {
                 if !outfits.isEmpty {
                     VStack(spacing: 0) {
                         // Season Filter
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                FilterChip(title: "All Seasons", icon: "globe", isSelected: viewModel.selectedSeason == nil, color: .gray) {
-                                    viewModel.selectedSeason = nil
-                                }
-                                ForEach(Season.allCases, id: \.self) { season in
-                                    FilterChip(title: season.rawValue, icon: season.icon, isSelected: viewModel.selectedSeason == season, color: season.color) {
-                                        viewModel.selectSeason(season)
-                                    }
-                                }
-                            }
-                            .padding(.horizontal)
-                            .padding(.vertical, 10)
-                        }
+                        FilterScrollView(
+                            items: Season.allCases,
+                            selectedItem: viewModel.selectedSeason,
+                            allTitle: "All Seasons",
+                            allIcon: "globe",
+                            onSelectAll: { viewModel.selectedSeason = nil },
+                            itemTitle: { $0.rawValue },
+                            itemIcon: { $0.icon },
+                            itemColor: { $0.color },
+                            onSelectItem: { viewModel.selectSeason($0) }
+                        )
 
                         Divider()
 
                         // Occasion Filter
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                FilterChip(title: "All Occasions", icon: "star.square", isSelected: viewModel.selectedOccasion == nil, color: .gray) {
-                                    viewModel.selectedOccasion = nil
-                                }
-                                ForEach(Occasion.allCases, id: \.self) { occasion in
-                                    FilterChip(title: occasion.rawValue, icon: occasion.icon, isSelected: viewModel.selectedOccasion == occasion, color: .blue) {
-                                        viewModel.selectOccasion(occasion)
-                                    }
-                                }
-                            }
-                            .padding(.horizontal)
-                            .padding(.vertical, 10)
-                        }
+                        FilterScrollView(
+                            items: Occasion.allCases,
+                            selectedItem: viewModel.selectedOccasion,
+                            allTitle: "All Occasions",
+                            allIcon: "star.square",
+                            onSelectAll: { viewModel.selectedOccasion = nil },
+                            itemTitle: { $0.rawValue },
+                            itemIcon: { $0.icon },
+                            itemColor: { _ in .blue },
+                            onSelectItem: { viewModel.selectOccasion($0) }
+                        )
 
                         Divider()
                     }

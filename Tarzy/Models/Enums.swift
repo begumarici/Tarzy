@@ -35,7 +35,6 @@ enum Season: String, Codable, CaseIterable {
     case summer = "Summer"
     case fall = "Fall"
     case winter = "Winter"
-    case allSeason = "All Season"
 
     var icon: String {
         switch self {
@@ -43,7 +42,6 @@ enum Season: String, Codable, CaseIterable {
         case .summer: return "sun.max.fill"
         case .fall: return "cloud.drizzle.fill"
         case .winter: return "snowflake"
-        case .allSeason: return "calendar"
         }
     }
 
@@ -53,7 +51,6 @@ enum Season: String, Codable, CaseIterable {
         case .summer: return .yellow
         case .fall: return .orange
         case .winter: return .blue
-        case .allSeason: return .gray
         }
     }
 }
