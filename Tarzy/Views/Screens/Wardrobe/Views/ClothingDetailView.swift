@@ -65,19 +65,14 @@ struct ClothingDetailView: View {
                                 color: season.color
                             )
                         }
+                        DetailChip(
+                            icon: "arrow.trianglehead.2.clockwise",
+                            title: "\(viewModel.item.totalWearCount)",
+                            color: .gray
+                        )
                     }
                 }
 
-                Divider().padding(.horizontal)
-
-                // MARK: - Stats
-                HStack(spacing: 40) {
-                    StatView(value: "\(viewModel.item.usageCount)", label: "Outfits")
-                    Divider().frame(height: 35)
-                    StatView(value: "\(viewModel.item.totalWearCount)", label: "Times Worn")
-                }
-
-                // MARK: - Outfits with this Item
                 Divider().padding(.horizontal)
 
                 VStack(alignment: .leading, spacing: 12) {
@@ -137,7 +132,7 @@ struct ClothingDetailView: View {
             }
             .padding(.vertical)
         }
-        .navigationTitle("Item Details")
+        .navigationTitle("Item Detail")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

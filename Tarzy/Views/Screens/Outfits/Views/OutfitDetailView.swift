@@ -30,7 +30,7 @@ struct OutfitDetailView: View {
                         .fontWeight(.bold)
                         .multilineTextAlignment(.center)
 
-                    HStack(spacing: 12) {
+                    HStack(spacing: 8) {
                         if let season = outfit.season {
                             DetailChip(icon: season.icon, title: season.rawValue, color: season.color)
                         } else {
@@ -42,22 +42,19 @@ struct OutfitDetailView: View {
                         } else {
                             DetailChip(icon: "star", title: "Any Occasion", color: .gray)
                         }
+
+                        DetailChip(
+                            icon: "arrow.trianglehead.2.clockwise",
+                            title: "\(outfit.wearCount)",
+                            color: .gray
+                        )
                     }
                 }
 
                 Divider().padding(.horizontal)
 
-                // MARK: - Stats & Button
-                VStack(spacing: 20) {
-                    HStack(spacing: 40) {
-                        StatView(value: "\(outfit.wearCount)", label: "Times Worn")
-                        Divider().frame(height: 35)
-                        StatView(
-                            value: outfit.lastWornDate?.formatted(date: .abbreviated, time: .omitted) ?? "Never",
-                            label: "Last Worn"
-                        )
-                    }
-
+                // MARK: - Button
+                VStack(spacing: 0) {
                     if outfit.isWornToday {
                         Button {
                             withAnimation { viewModel.undoTodaysWear(outfit: outfit, context: modelContext) }
@@ -159,6 +156,7 @@ struct OutfitDetailView: View {
             }
             .padding(.vertical)
         }
+        .navigationTitle("Outfit Detail")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -174,24 +172,6 @@ struct OutfitDetailView: View {
                     isPresented: $viewModel.showEditSheet
                 )
             }
-        }
-    }
-}
-
-// MARK: - StatView
-struct StatView: View {
-    let value: String
-    let label: String
-
-    var body: some View {
-        VStack(spacing: 4) {
-            Text(value)
-                .font(.title3)
-                .fontWeight(.bold)
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .textCase(.uppercase)
         }
     }
 }

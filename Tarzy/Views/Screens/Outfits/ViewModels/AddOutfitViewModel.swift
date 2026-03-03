@@ -17,7 +17,8 @@ class AddOutfitViewModel {
     var season: Season?
     var occasion: Occasion?
     
-    var selectedCategory: ClothingCategory? // nil means all
+    var selectedCategory: ClothingCategory?
+    var selectedSeason: Season?
     var searchText: String = ""
     
     // MARK: - Computed Properties
@@ -32,6 +33,11 @@ class AddOutfitViewModel {
         // Filter by Category
         if let category = selectedCategory {
             filtered = filtered.filter { $0.category == category }
+        }
+        
+        // Filter by Season
+        if let season = selectedSeason {
+            filtered = filtered.filter { $0.season == season }
         }
         
         // Filter by Search Text
@@ -50,6 +56,14 @@ class AddOutfitViewModel {
             selectedCategory = nil
         } else {
             selectedCategory = category
+        }
+    }
+    
+    func selectSeason(_ season: Season?) {
+        if selectedSeason == season {
+            selectedSeason = nil
+        } else {
+            selectedSeason = season
         }
     }
     

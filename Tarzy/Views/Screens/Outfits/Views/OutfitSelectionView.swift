@@ -32,6 +32,21 @@ struct OutfitSelectionView: View {
 
             Divider()
 
+            FilterScrollView(
+                items: Season.allCases,
+                selectedItem: viewModel.selectedSeason,
+                allTitle: "All Seasons",
+                allIcon: "globe",
+                onSelectAll: { withAnimation { viewModel.selectSeason(nil) } },
+                itemTitle: { $0.rawValue },
+                itemIcon: { $0.icon },
+                itemColor: { $0.color },
+                onSelectItem: { season in withAnimation { viewModel.selectSeason(season) } }
+            )
+            .background(Color(.systemBackground))
+
+            Divider()
+
             ScrollView {
                 let filteredItems = viewModel.filterItems(allItems)
                 if filteredItems.isEmpty {
