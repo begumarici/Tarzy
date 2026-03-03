@@ -21,6 +21,7 @@ class AddClothingViewModel {
     var itemToEdit: ClothingItem?
     var showingDeleteAlert = false
     var isProcessingImage = false
+    var showingCamera = false
     
     // MARK: - Computed Properties
     var isEditMode: Bool {
@@ -50,6 +51,15 @@ class AddClothingViewModel {
     }
     
     // MARK: - Actions
+    func processImage(_ image: UIImage) async {
+        await MainActor.run { isProcessingImage = true }
+        let result = await ImageProcessingService.shared.removeBackground(from: image)
+        await MainActor.run {
+            self.selectedImage = result
+            self.isProcessingImage = false
+        }
+    }
+
     func loadPhoto(from newItem: PhotosPickerItem?) async {
         guard let newItem else { return }
         do {

@@ -27,13 +27,24 @@ struct AddClothingView: View {
                     VStack(spacing: 16) {
                         imagePreview
 
-                        PhotosPicker(selection: $viewModel.selectedPhoto, matching: .images) {
-                            Label(viewModel.isEditMode ? "Change Photo" : "Choose Photo",
-                                  systemImage: "photo.on.rectangle")
-                            .frame(maxWidth: .infinity)
+                        HStack(spacing: 12) {
+                            PhotosPicker(selection: $viewModel.selectedPhoto, matching: .images) {
+                                Label(viewModel.isEditMode ? "Change Photo" : "Gallery",
+                                      systemImage: "photo.on.rectangle")
+                                .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(viewModel.isProcessingImage)
+
+                            Button {
+                                viewModel.showingCamera = true
+                            } label: {
+                                Label("Camera", systemImage: "camera")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(viewModel.isProcessingImage)
                         }
-                        .buttonStyle(.bordered)
-                        .disabled(viewModel.isProcessingImage)
                     }
                 }
 
@@ -92,6 +103,12 @@ struct AddClothingView: View {
             } message: {
                 Text("This action cannot be undone.")
             }
+            .fullScreenCover(isPresented: $viewModel.showingCamera) {
+                CameraPickerView { image in
+                    Task { await viewModel.processImage(image) }
+                }
+                .ignoresSafeArea()
+            }
         }
     }
 
@@ -149,25 +166,5 @@ struct AddClothingView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-    }
-}
-
-// MARK: - Checkerboard Pattern
-struct CheckerboardPattern: View {
-    var body: some View {
-        Canvas { context, size in
-            let tileSize: CGFloat = 10
-            let cols = Int(size.width / tileSize) + 1
-            let rows = Int(size.height / tileSize) + 1
-            for row in 0..<rows {
-                for col in 0..<cols {
-                    let isLight = (row + col) % 2 == 0
-                    let color: Color = isLight ? Color(.systemGray5) : Color(.systemGray4)
-                    let rect = CGRect(x: CGFloat(col) * tileSize, y: CGFloat(row) * tileSize,
-                                     width: tileSize, height: tileSize)
-                    context.fill(Path(rect), with: .color(color))
-                }
-            }
-        }
     }
 }
