@@ -7,7 +7,7 @@
 
 
 enum TabIcon {
-    static let outfits = "tshirt.fill"
+    static let home = "house.fill"
     static let calendar = "calendar"
     static let wardrobe = "hanger"
 }
