@@ -65,8 +65,8 @@ struct OutfitCard: View {
             
             // MARK: - Image Area
             ZStack {
-                Color(.systemGray6)
-                
+                Color.themeSurface2
+
                 clothingStack
                     .padding(.vertical, isCompact ? 15 : 20)
                     .scaleEffect(isCompact ? 1.15 : 1.1)
@@ -79,9 +79,9 @@ struct OutfitCard: View {
             // MARK: - Info Section
             if showName { infoSection }
         }
-        .background(Color(.systemBackground))
+        .background(Color.themeSurface)
         .clipShape(RoundedRectangle(cornerRadius: 12))
-        .shadow(color: .black.opacity(0.1), radius: 4, y: 2)
+        .shadow(color: Color.themeText.opacity(0.06), radius: 8, y: 2)
     }
     
     // MARK: - Subviews
@@ -133,32 +133,31 @@ struct OutfitCard: View {
     private var infoSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(name.isEmpty ? "Untitled Outfit" : name)
-                .font(.subheadline)
-                .fontWeight(.medium)
+                .font(.custom("DMSans-SemiBold", size: 13))
                 .lineLimit(1)
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color.themeText)
             
             HStack(spacing: 8) {
                 HStack(spacing: 2) {
                     Image(systemName: "tshirt")
                     Text("\(items.count)")
                 }
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.themeTextSoft)
                 
                 if season != nil || occasion != nil {
-                    Text("•").foregroundStyle(.secondary)
+                    Text("•").foregroundStyle(Color.themeTextSoft)
                 }
                 if let season = season {
                     Image(systemName: season.icon).foregroundStyle(season.color)
                 }
                 if let occasion = occasion {
-                    Image(systemName: occasion.icon).foregroundStyle(.blue)
+                    Image(systemName: occasion.icon).foregroundStyle(occasion.color)
                 }
             }
-            .font(.caption)
+            .font(.custom("DMSans-Regular", size: 11))
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.systemBackground))
+        .background(Color.themeSurface)
     }
 }

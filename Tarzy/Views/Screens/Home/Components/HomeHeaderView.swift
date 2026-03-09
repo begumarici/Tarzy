@@ -10,7 +10,8 @@ import SwiftUI
 struct HomeHeaderView: View {
     let greeting: String
     let dateString: String
-    let onAddTapped: () -> Void
+    let onAddClothing: () -> Void
+    let onCreateOutfit: () -> Void
     
     var body: some View {
         HStack(alignment: .top) {
@@ -27,14 +28,21 @@ struct HomeHeaderView: View {
             
             Spacer()
             
-            Button(action: onAddTapped) {
+            Menu {
+                Button { onAddClothing() } label: {
+                    Label("Add Clothing", systemImage: "hanger")
+                }
+                Button { onCreateOutfit() } label: {
+                    Label("Create Outfit", systemImage: "tshirt")
+                }
+            } label: {
                 Image(systemName: "plus")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 34, height: 34)
                     .background(Color.themeAccent)
                     .clipShape(RoundedRectangle(cornerRadius: 11))
-                    .shadow(color: Color.themeAccent.opacity(0.4), radius: 6, y:3)
+                    .shadow(color: Color.themeAccent.opacity(0.4), radius: 6, y: 3)
             }
         }
         .padding(.horizontal, 20)

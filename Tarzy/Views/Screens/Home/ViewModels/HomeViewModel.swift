@@ -10,6 +10,8 @@ import Observation
 
 @Observable
 final class HomeViewModel {
+    
+    // MARK: - Header
     var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
         switch hour {
@@ -24,7 +26,7 @@ final class HomeViewModel {
         Date().dateString
     }
     
-    // WeekStrip
+    // MARK: - Week Strip
     var wearEntries: [WearEntry] = []
     var weekDays: [WeekDay] {
         Date().weekDates.map { date in
@@ -38,8 +40,12 @@ final class HomeViewModel {
         }
     }
     
+    // MARK: - Outfits
+    var outfits: [Outfit] = []
+    
     // MARK: - Sync
-    func update(wearEntries: [WearEntry]) {
+    func update(wearEntries: [WearEntry], outfits: [Outfit]) {
         self.wearEntries = wearEntries
+        self.outfits = outfits
     }
 }
