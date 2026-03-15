@@ -133,7 +133,7 @@ struct OutfitCard: View {
     private var infoSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(name.isEmpty ? "Untitled Outfit" : name)
-                .font(.custom("DMSans-SemiBold", size: 13))
+                .font(.custom("DMSans-SemiBold", size: 15))
                 .lineLimit(1)
                 .foregroundStyle(Color.themeText)
             
@@ -154,7 +154,7 @@ struct OutfitCard: View {
                     Image(systemName: occasion.icon).foregroundStyle(occasion.color)
                 }
             }
-            .font(.custom("DMSans-Regular", size: 11))
+            .font(.custom("DMSans-Regular", size: 13))
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -17,12 +17,12 @@ struct HomeHeaderView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(dateString)
-                    .font(.custom("DMSans-Semibold", size: 11))
+                    .font(.custom("DMSans-Semibold", size: 13))
                     .tracking(0.5)
                     .textCase(.uppercase)
                     .foregroundStyle(Color.themeTextSoft)
                 Text(greeting)
-                    .font(.custom("DMSans-Regular", size: 22))
+                    .font(.custom("DMSans-Regular", size: 26))
                     .foregroundStyle(Color.themeText)
             }
             

@@ -16,14 +16,14 @@ struct SectionHeaderView: View {
     var body: some View {
         HStack {
             Text(title)
-                .font(.custom("DMSans-SemiBold", size: 13))
+                .font(.custom("DMSans-SemiBold", size: 15))
                 .foregroundStyle(Color.themeText)
 
             Spacer()
 
             if let label = actionLabel, let action = onActionTapped {
                 Button(label, action: action)
-                    .font(.custom("DMSans-Medium", size: 11))
+                    .font(.custom("DMSans-Medium", size: 13))
                     .foregroundStyle(Color.themeAccent)
             }
         }

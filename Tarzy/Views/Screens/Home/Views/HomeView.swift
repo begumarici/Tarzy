@@ -58,6 +58,10 @@ struct HomeView: View {
                             showOutfitList = true
                         }
                     )
+                    
+                    Divider()
+                        .padding(.horizontal, 20)
+                        .padding(.top, 8)
                 }
             }
             .background(Color.themeBg)

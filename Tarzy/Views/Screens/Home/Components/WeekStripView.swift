@@ -51,7 +51,7 @@ private struct DayCellView: View {
             }
 
             Text(day.shortLabel)
-                .font(.custom("DMSans-SemiBold", size: 8))
+                .font(.custom("DMSans-SemiBold", size: 10))
                 .tracking(0.6)
                 .foregroundStyle(labelColor)
         }
