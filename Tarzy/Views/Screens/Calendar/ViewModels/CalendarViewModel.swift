@@ -5,52 +5,110 @@
 //  Created by Begüm Arıcı on 18.02.2026.
 //
 
-import SwiftUI
+import Foundation
+import Observation
 import SwiftData
 
 @Observable
-class CalendarViewModel {
-
+final class CalendarViewModel {
+    
     // MARK: - State
-    var currentMonth: Date = Date()
+    /// 0 = this week, -1= last week, 1 = next week
+    var weekOffset: Int = 0
     var selectedDate: Date = Date()
-    var showingLogSheet = false
-    var entryToDelete: WearEntry?
-    var showDeleteAlert = false
-
-    private let calendar = Calendar.current
-
-    // MARK: - Calendar Logic
-    func changeMonth(by value: Int) {
-        if let newMonth = calendar.date(byAdding: .month, value: value, to: currentMonth) {
-            currentMonth = newMonth
+    
+    // MARK: - Computed Properties
+    var weekDates: [Date] {
+        let startOfWeek = baseDate.startOfWeek
+        return (0..<7).compactMap {
+            Calendar.current.date(byAdding: .day, value: $0, to: startOfWeek)
         }
     }
-
-    func paddedDays() -> [Date?] {
-        guard let monthInterval = calendar.dateInterval(of: .month, for: currentMonth) else { return [] }
-        let monthStart = monthInterval.start
-        let weekdayOfFirst = calendar.component(.weekday, from: monthStart)
-        let mondayOffset = (weekdayOfFirst + 5) % 7
-        let daysInMonth = calendar.range(of: .day, in: .month, for: currentMonth)?.count ?? 30
-
-        var days: [Date?] = Array(repeating: nil, count: mondayOffset)
-        for day in 0..<daysInMonth {
-            days.append(calendar.date(byAdding: .day, value: day, to: monthStart))
+    
+    private var baseDate: Date {
+        Calendar.current.date(
+            byAdding: .weekOfYear,
+            value: weekOffset,
+            to: Date()
+        ) ?? Date()
+    }
+    
+    var weekTitle: String {
+        let dates = weekDates
+        guard let first = dates.first, let last = dates.last else { return "" }
+        
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        
+        let sameMonth = Calendar.current.component(.month, from: first) ==
+                        Calendar.current.component(.month, from: last)
+        
+        if sameMonth {
+            formatter.dateFormat = "MMMM d"
+            let firstStr = formatter.string(from: first)
+            formatter.dateFormat = "d, yyyy"
+            let lastStr = formatter.string(from: last)
+            return "\(firstStr) – \(lastStr)"
+        } else {
+            formatter.dateFormat = "MMM d"
+            let firstStr = formatter.string(from: first)
+            formatter.dateFormat = "MMM d, yyyy"
+            let lastStr = formatter.string(from: last)
+            return "\(firstStr) – \(lastStr)"
         }
-        while days.count < 42 {
-            days.append(nil)
-        }
-        return days
+    }
+    
+    // MARK: - Navigation
+    func goToPreviousWeek() {
+        weekOffset -= 1
+        selectedDate = Calendar.current.date(
+            byAdding: .weekOfYear, value: -1, to: selectedDate
+        ) ?? selectedDate
+    }
+    
+    func goToNextWeek() {
+        guard weekOffset < 0 else { return }
+        weekOffset += 1
+        selectedDate = Calendar.current.date(
+            byAdding: .weekOfYear, value: 1, to: selectedDate
+        ) ?? selectedDate
+    }
+    
+    var isCurrentWeek: Bool {
+        weekOffset == 0
+    }
+    
+    // MARK: - Helpers
+    func wearEntry(for date: Date, from entries: [WearEntry]) -> WearEntry? {
+        entries.first { $0.date.isSameDay(as: date) }
     }
 
-    // MARK: - Entry Logic
-    func deleteEntry(_ entry: WearEntry, context: ModelContext) {
-        WearService.removeWear(entry, context: context)
-        entryToDelete = nil
+    func selectedDayEntries(from entries: [WearEntry]) -> [WearEntry] {
+        entries.filter { $0.date.isSameDay(as: selectedDate) }
     }
-
-    func entriesForSelectedDate(from wearEntries: [WearEntry]) -> [WearEntry] {
-        wearEntries.filter { $0.date.isSameDay(as: selectedDate) }
+    
+    // MARK: - Stats
+    func loggedDaysCount(from entries: [WearEntry]) -> Int {
+        weekDates.filter { date in
+            entries.contains { $0.date.isSameDay(as: date)}
+        }.count
+    }
+    
+    func mostWornOutfit(from entries: [WearEntry]) -> Outfit? {
+        let weekEntries = entries.filter { entry in
+            weekDates.contains { $0.isSameDay(as: entry.date)}
+        }
+        return weekEntries
+            .map { $0.outfit }
+            .max(by: { $0.wearCount < $1.wearCount })
+    }
+    
+    func weeklyOutfitCount(from entries: [WearEntry]) -> Int {
+        Set(entries
+            .filter { entry in
+                weekDates.contains { $0.isSameDay(as: entry.date) }
+            }
+            .map { $0.outfit.persistentModelID }
+        ).count
     }
 }
