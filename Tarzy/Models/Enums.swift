@@ -53,6 +53,16 @@ enum Season: String, Codable, CaseIterable {
         case .winter: return .blue
         }
     }
+    
+    static var current: Season {
+        let month = Calendar.current.component(.month, from: Date())
+        switch month {
+        case 3...5: return .spring
+        case 6...8: return .summer
+        case 9...11: return .fall
+        default: return .winter
+        }
+    }
 }
 
 // MARK: - Occasion

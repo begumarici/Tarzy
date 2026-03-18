@@ -18,6 +18,11 @@ extension Color {
     static let themeTextMid = Color(hex: "7A6E68")
     static let themeTextSoft = Color(hex: "B0A49C")
     static let themeBorder = Color(hex: "EDE8E3")
+    static let themeGreen = Color(hex: "#5C7A5C")
+    static let themeWarn = Color(hex: "#B5692A")
+    static let themeWarnSoft = Color(hex: "#FDF0E6")
+    static let themeWarnBorder = Color(hex: "#F0C9A0")
+    static let themeGreenSoft = Color(hex: "#EBF2EB")
 }
 
 extension Color {

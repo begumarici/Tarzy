@@ -7,9 +7,45 @@
 
 import Foundation
 import Observation
+import WeatherKit
+import CoreLocation
+import SwiftData
 
 @Observable
 final class HomeViewModel {
+    
+    // MARK: - Home State
+    enum HomeState {
+        case empty // 0 outfit
+        case partial // 1-4 outfit
+        case ready // 5+ outfit
+    }
+    
+    // MARK: - Today State
+    enum TodayState {
+        case suggestion(Outfit) // app suggests
+        case confirmed(Outfit) // user logged an outfit today
+        case noOutfits // there is no outfit to suggest
+    }
+    
+    // MARK: - Data
+    var outfits: [Outfit] = []
+    var wearEntries: [WearEntry] = []
+    
+    // MARK: - Weather
+    var temperature: String = "..."
+    var weatherCondition: String = "Loading"
+    var weatherSuggestion: String = ""
+    
+    // MARK: - Today
+    var todayState: TodayState = .noOutfits
+    
+    // MARK: - Computed: Home State
+    var homeState: HomeState {
+        if outfits.isEmpty { return .empty }
+        if outfits.count < 5 { return .partial }
+        return .ready
+    }
     
     // MARK: - Header
     var greeting: String {
@@ -26,26 +62,124 @@ final class HomeViewModel {
         Date().dateString
     }
     
-    // MARK: - Week Strip
-    var wearEntries: [WearEntry] = []
-    var weekDays: [WeekDay] {
-        Date().weekDates.map { date in
-            WeekDay(
-                date: date,
-                shortLabel: date.weekdayLabel,
-                isToday: date.isToday,
-                isInFuture: date > Date() && !date.isToday,
-                wearEntry: wearEntries.first { $0.date.isSameDay(as: date) }
-            )
-        }
+    // MARK: - Nudge
+    var nudgeMessage: String {
+        let remaining = max(0, 5 - outfits.count)
+        return "Add \(remaining) more outfit\(remaining == 1 ? "" : "s") so I can start suggesting what to wear"
     }
     
-    // MARK: - Outfits
-    var outfits: [Outfit] = []
+    // MARK: - Forgotten Outfit
+    var forgottenOutfit: Outfit? {
+        outfits
+            .filter { ($0.daysSinceLastWorn ?? 0) >= 14 }
+            .sorted { ($0.daysSinceLastWorn ?? 0) > ($1.daysSinceLastWorn ?? 0) }
+            .first
+    }
     
     // MARK: - Sync
     func update(wearEntries: [WearEntry], outfits: [Outfit]) {
         self.wearEntries = wearEntries
         self.outfits = outfits
+        refreshTodayState()
+    }
+    
+    // MARK: - Today State Logic
+    private func refreshTodayState() {
+        // is today already logged?
+        if let todayEntry = wearEntries.first(where: { $0.date.isToday }) {
+            todayState = .confirmed(todayEntry.outfit)
+            return
+        }
+        // is there any outfit to suggest?
+        if let suggested = suggestOutfit() {
+            todayState = .suggestion(suggested)
+        } else {
+            todayState = .noOutfits
+        }
+    }
+    
+    func refreshTodayStatePublic() {
+        refreshTodayState()
+    }
+    
+    // MARK: - Suggestion Algorithm
+    private var suggestionIndex: Int = 0
+
+    private func suggestOutfit() -> Outfit? {
+        guard !outfits.isEmpty else { return nil }
+        
+        let currentSeason = Season.current
+        let recentlyWornIDs = Set(
+            wearEntries
+                .filter { $0.daysAgo <= 7 }
+                .map { $0.outfit.persistentModelID }
+        )
+        
+        let candidates = outfits
+            .filter { !recentlyWornIDs.contains($0.persistentModelID) }
+            .sorted {
+                let aMatch = $0.season == currentSeason
+                let bMatch = $1.season == currentSeason
+                if aMatch != bMatch { return aMatch }
+                return ($0.daysSinceLastWorn ?? 999) > ($1.daysSinceLastWorn ?? 999)
+            }
+        
+        let pool = candidates.isEmpty ? outfits : candidates
+        guard !pool.isEmpty else { return nil }
+        
+        // limit the index based on pool size
+        suggestionIndex = suggestionIndex % pool.count
+        return pool[suggestionIndex]
+    }
+
+    
+    // MARK: - User Actions
+    /// calls on "Wear It" button
+    func confirmSuggestion(_ outfit: Outfit, context: ModelContext) {
+        WearService.addWear(to: outfit, date: Date(), context: context)
+        todayState = .confirmed(outfit)
+    }
+
+    /// calls on "Show another" button
+    func showNextSuggestion() {
+        suggestionIndex += 1
+        if let next = suggestOutfit() {
+            todayState = .suggestion(next)
+        }
+    }
+    
+    /// calls on "Change" button
+    func changeTodaysOutfit(context: ModelContext) {
+        // find today's entry and delete it
+        if let todayEntry = wearEntries.first(where: { $0.date.isToday }) {
+            WearService.removeWear(todayEntry, context: context)
+        }
+        // back to suggestion state
+        suggestionIndex = 0
+        refreshTodayState()
+    }
+
+    // MARK: - Weather
+    @MainActor
+    func fetchWeather(for location: CLLocation) async {
+        do {
+            let service = WeatherService.shared
+            let weather = try await service.weather(for: location)
+            let temp = weather.currentWeather.temperature
+            temperature = temp.converted(to: .celsius).value.formatted(.number.precision(.fractionLength(0))) + "°C"
+            weatherCondition = weather.currentWeather.condition.description
+            weatherSuggestion = makeSuggestion(condition: weather.currentWeather.condition,
+                                               temp: temp.converted(to: .celsius).value)
+        } catch {
+        
+        }
+    }
+
+    private func makeSuggestion(condition: WeatherCondition, temp: Double) -> String {
+        if temp < 10 { return "Bundle up today, it's cold outside" }
+        if temp < 16 { return "Outerwear recommended today" }
+        if condition == .rain || condition == .drizzle { return "Don't forget your raincoat" }
+        if temp > 28 { return "Light clothing recommended today" }
+        return ""
     }
 }
