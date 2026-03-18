@@ -35,6 +35,10 @@ extension Date {
         Calendar.current.isDateInToday(self)
     }
     
+    var isInFuture: Bool {
+        self > Date() && !self.isToday
+    }
+    
     var weekdayLabel: String {
          let formatter = DateFormatter()
          formatter.dateFormat = "EEE"
