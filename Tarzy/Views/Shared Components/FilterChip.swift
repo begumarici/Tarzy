@@ -34,9 +34,13 @@ struct FilterChip: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 7)
-            .background(isSelected ? color : Color(.systemGray6))
-            .foregroundStyle(isSelected ? .white : .primary)
+            .background(isSelected ? color : Color.themeSurface2)
+            .foregroundStyle(isSelected ? .white : Color.themeTextMid)
             .clipShape(Capsule())
+            .overlay(
+                Capsule()
+                    .strokeBorder(isSelected ? Color.clear : Color.themeBorder, lineWidth: 1)
+            )
         }
         .buttonStyle(.plain)
     }

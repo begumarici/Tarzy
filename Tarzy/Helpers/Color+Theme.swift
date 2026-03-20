@@ -23,6 +23,14 @@ extension Color {
     static let themeWarnSoft = Color(hex: "#FDF0E6")
     static let themeWarnBorder = Color(hex: "#F0C9A0")
     static let themeGreenSoft = Color(hex: "#EBF2EB")
+    
+    // Category colors
+    static let themeCategoryTop         = Color(hex: "#7B9E87")
+    static let themeCategoryBottom      = Color(hex: "#7B8FA6")
+    static let themeCategoryDress       = Color(hex: "#A67B8A")
+    static let themeCategoryOuterwear   = Color(hex: "#8A7B6B")
+    static let themeCategoryShoes       = Color(hex: "#A68B5B")
+    static let themeCategoryAccessories = Color(hex: "#9B8EA6")
 }
 
 extension Color {

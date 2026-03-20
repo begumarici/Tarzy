@@ -11,11 +11,20 @@ import SwiftData
 @Observable
 class WardrobeViewModel {
     
+    // MARK: - Tab
+    enum Tab {
+        case wardrobe
+        case outfits
+    }
+    
     // MARK: - Properties
+    var selectedTab: Tab = .wardrobe
+    var isFilterVisible: Bool = true
     var searchText = ""
-    var selectedCategory: ClothingCategory?
-    var selectedSeason: Season?
-    var showingAddSheet = false
+    var selectedCategory: ClothingCategory? = nil
+    var selectedSeason: Season? = nil
+    var showAddClothingSheet: Bool = false
+    var showAddOutfitSheet: Bool = false
     
     // MARK: - Filtering Logic
     func filterItems(_ items: [ClothingItem]) -> [ClothingItem] {
@@ -41,20 +50,26 @@ class WardrobeViewModel {
         return filtered
     }
     
-    // MARK: - Actions
-    func selectCategory(_ category: ClothingCategory?) {
-        if selectedCategory == category {
-            selectedCategory = nil
-        } else {
-            selectedCategory = category
+    func toggleFilter() {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            isFilterVisible.toggle()
         }
     }
     
+    // MARK: - Actions
+    func selectCategory(_ category: ClothingCategory?) {
+        selectedCategory = selectedCategory == category ? nil : category
+    }
+    
     func selectSeason(_ season: Season?) {
-        if selectedSeason == season {
-            selectedSeason = nil
-        } else {
-            selectedSeason = season
-        }
+        selectedSeason = selectedSeason == season ? nil : season
+    }
+    
+    // MARK: - Tab Change
+    func onTabChange() {
+        selectedCategory = nil
+        selectedSeason = nil
+        searchText = ""
+     //   isFilterVisible = true
     }
 }
