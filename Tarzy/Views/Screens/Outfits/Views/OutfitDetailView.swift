@@ -34,19 +34,19 @@ struct OutfitDetailView: View {
                         if let season = outfit.season {
                             DetailChip(icon: season.icon, title: season.rawValue, color: season.color)
                         } else {
-                            DetailChip(icon: "globe", title: "All Seasons", color: .gray)
+                            DetailChip(icon: "globe", title: "All Seasons", color: Color.themeTextSoft)
                         }
 
                         if let occasion = outfit.occasion {
-                            DetailChip(icon: occasion.icon, title: occasion.rawValue, color: .blue)
+                            DetailChip(icon: occasion.icon, title: occasion.rawValue, color: occasion.color)
                         } else {
-                            DetailChip(icon: "star", title: "Any Occasion", color: .gray)
+                            DetailChip(icon: "star", title: "Any Occasion", color: Color.themeTextSoft)
                         }
 
                         DetailChip(
                             icon: "arrow.trianglehead.2.clockwise",
                             title: "\(outfit.wearCount)",
-                            color: .gray
+                            color: Color.themeTextSoft
                         )
                     }
                 }
@@ -64,10 +64,10 @@ struct OutfitDetailView: View {
                                 Text("Worn Today · Undo")
                             }
                             .font(.headline)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Color.themeWarn)
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(Color.orange.opacity(0.1))
+                            .background(Color.themeWarnSoft)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
                         .padding(.horizontal, 30)
@@ -83,9 +83,9 @@ struct OutfitDetailView: View {
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(Color.blue)
+                            .background(Color.themeAccent)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .shadow(color: .blue.opacity(0.3), radius: 5, y: 3)
+                            .shadow(color: Color.themeAccent.opacity(0.3), radius: 5, y: 3)
                         }
                         .padding(.horizontal, 30)
                     }
@@ -102,20 +102,20 @@ struct OutfitDetailView: View {
                         HStack(spacing: 12) {
                             Image(systemName: "tshirt")
                                 .font(.title2)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.themeTextSoft)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("No items in this outfit")
                                     .font(.subheadline)
                                     .fontWeight(.medium)
-                                    .foregroundStyle(.primary)
+                                    .foregroundStyle(Color.themeText)
                                 Text("The items may have been deleted.")
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.themeTextSoft)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
-                        .background(Color(.systemGray6))
+                        .background(Color.themeSurface2)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         .padding(.horizontal)
                         .padding(.bottom, 12)
@@ -135,14 +135,14 @@ struct OutfitDetailView: View {
                                                     .clipShape(RoundedRectangle(cornerRadius: 12))
                                                     .overlay(
                                                         RoundedRectangle(cornerRadius: 12)
-                                                            .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                                                            .stroke(Color.themeBorder, lineWidth: 1)
                                                     )
                                             }
                                             Text(item.name)
                                                 .font(.caption)
                                                 .lineLimit(1)
                                                 .frame(width: 90)
-                                                .foregroundStyle(.primary)
+                                                .foregroundStyle(Color.themeText)
                                         }
                                     }
                                     .buttonStyle(.plain)

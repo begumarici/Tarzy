@@ -28,42 +28,89 @@ struct AddClothingView: View {
                         imagePreview
 
                         HStack(spacing: 12) {
+                            // Gallery button
                             PhotosPicker(selection: $viewModel.selectedPhoto, matching: .images) {
-                                Label(viewModel.isEditMode ? "Change Photo" : "Gallery",
-                                      systemImage: "photo.on.rectangle")
+                                Label {
+                                    Text(viewModel.isEditMode ? "Change Photo" : "Gallery")
+                                        .foregroundStyle(Color.themeText)
+                                } icon: {
+                                    Image(systemName: "photo.on.rectangle")
+                                        .foregroundStyle(Color.themeAccent)
+                                }
+                                .font(.subheadline)
+                                .fontWeight(.medium)
                                 .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(Color.themeSurface)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .strokeBorder(Color.themeBorder, lineWidth: 1)
+                                )
                             }
-                            .buttonStyle(.bordered)
                             .disabled(viewModel.isProcessingImage)
 
+                            // Camera button
                             Button {
                                 viewModel.showingCamera = true
                             } label: {
-                                Label("Camera", systemImage: "camera")
-                                    .frame(maxWidth: .infinity)
+                                Label {
+                                    Text("Camera")
+                                        .foregroundStyle(Color.themeText)
+                                } icon: {
+                                    Image(systemName: "camera")
+                                        .foregroundStyle(Color.themeAccent)
+                                }
+                                .font(.subheadline)
+                                .fontWeight(.medium)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(Color.themeSurface)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .strokeBorder(Color.themeBorder, lineWidth: 1)
+                                )
                             }
-                            .buttonStyle(.bordered)
                             .disabled(viewModel.isProcessingImage)
                         }
                     }
                 }
+                .listRowBackground(Color.themeSurface)
+                .listRowSeparator(.hidden)
 
                 Section("Item Details") {
                     TextField("Name", text: $viewModel.name)
+                        .foregroundStyle(Color.themeText)
 
-                    Picker("Category", selection: $viewModel.category) {
+                    Picker(selection: $viewModel.category) {
                         ForEach(ClothingCategory.allCases, id: \.self) { category in
                             Text(category.rawValue).tag(category)
                         }
+                    } label: {
+                        HStack {
+                            Image(systemName: "tag.fill")
+                                .foregroundStyle(Color.themeTextMid)
+                            Text("Category")
+                        }
                     }
+                    .tint(Color.themeAccent)
 
-                    Picker("Season", selection: $viewModel.season) {
+                    Picker(selection: $viewModel.season) {
                         Label("All Seasons", systemImage: "globe").tag(Season?.none)
                         ForEach(Season.allCases, id: \.self) { season in
                             Label(season.rawValue, systemImage: season.icon).tag(Season?.some(season))
                         }
+                    } label: {
+                        HStack {
+                            Image(systemName: "calendar")
+                                .foregroundStyle(Color.themeTextMid)
+                            Text("Season")
+                        }
                     }
+                    .tint(Color.themeAccent)
                 }
+                .listRowBackground(Color.themeSurface)
 
                 if viewModel.isEditMode {
                     Section {
@@ -73,20 +120,26 @@ struct AddClothingView: View {
                             Text("Delete Item")
                                 .frame(maxWidth: .infinity, alignment: .center)
                         }
+                        .foregroundStyle(Color.themeWarn)
                     }
+                    .listRowBackground(Color.themeSurface)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.themeBg)
             .navigationTitle(viewModel.navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                        .foregroundStyle(Color.themeTextMid)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         viewModel.saveItem(context: modelContext, dismiss: dismiss)
                     }
                     .disabled(!viewModel.canSave)
+                    .foregroundStyle(viewModel.canSave ? Color.themeAccent : Color.themeTextSoft)
                     .fontWeight(.semibold)
                 }
             }
@@ -117,15 +170,16 @@ struct AddClothingView: View {
     private var imagePreview: some View {
         if viewModel.isProcessingImage {
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.systemGray6))
+                .fill(Color.themeSurface2)
                 .frame(height: 200)
                 .overlay {
                     VStack(spacing: 12) {
                         ProgressView()
                             .scaleEffect(1.2)
+                            .tint(Color.themeAccent)
                         Text("Removing background...")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.themeTextMid)
                     }
                 }
         } else if let image = viewModel.selectedImage {
@@ -154,16 +208,20 @@ struct AddClothingView: View {
 
     private var placeholderImage: some View {
         RoundedRectangle(cornerRadius: 12)
-            .fill(Color(.systemGray6))
+            .fill(Color.themeSurface2)
             .frame(height: 200)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(Color.themeBorder, style: StrokeStyle(lineWidth: 1, dash: [6]))
+            )
             .overlay {
                 VStack(spacing: 12) {
                     Image(systemName: "photo")
                         .font(.largeTitle)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.themeTextSoft)
                     Text("Add Photo")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.themeTextMid)
                 }
             }
     }

@@ -28,7 +28,7 @@ struct OutfitSelectionView: View {
                 itemColor: { $0.color },
                 onSelectItem: { category in withAnimation { viewModel.selectCategory(category) } }
             )
-            .background(Color(.systemBackground))
+            .background(Color.themeSurface)
 
             Divider()
 
@@ -43,7 +43,7 @@ struct OutfitSelectionView: View {
                 itemColor: { $0.color },
                 onSelectItem: { season in withAnimation { viewModel.selectSeason(season) } }
             )
-            .background(Color(.systemBackground))
+            .background(Color.themeSurface)
 
             Divider()
 
@@ -64,7 +64,7 @@ struct OutfitSelectionView: View {
                     .padding()
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Color.themeBg)
         }
         .navigationTitle("Select Clothes")
         .navigationBarTitleDisplayMode(.large)
