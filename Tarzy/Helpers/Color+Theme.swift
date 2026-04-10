@@ -8,29 +8,38 @@
 import SwiftUI
 
 extension Color {
-    static let themeBg = Color(hex: "FAF8F5")
-    static let themeSurface = Color(hex: "FFFFFF")
-    static let themeSurface2 = Color(hex: "F5F1EC")
-    static let themeAccent = Color(hex: "C9A87C")
-    static let themeAccentMid = Color(hex: "E8D5C4")
-    static let themeAccentSoft = Color(hex: "F0E6D6")
-    static let themeText = Color(hex: "2C2522")
-    static let themeTextMid = Color(hex: "7A6E68")
-    static let themeTextSoft = Color(hex: "B0A49C")
-    static let themeBorder = Color(hex: "EDE8E3")
-    static let themeGreen = Color(hex: "#5C7A5C")
-    static let themeWarn = Color(hex: "#B5692A")
-    static let themeWarnSoft = Color(hex: "#FDF0E6")
-    static let themeWarnBorder = Color(hex: "#F0C9A0")
-    static let themeGreenSoft = Color(hex: "#EBF2EB")
-    
+    // Backgrounds
+    static let themeBg       = Color(hex: "#F7F3EE")  // warm cream
+    static let themeSurface  = Color(hex: "#FFFFFF")  // pure white cards
+    static let themeSurface2 = Color(hex: "#EDE7DF")  // inner surfaces
+
+    // Accent terracotta/amber
+    static let themeAccent     = Color(hex: "#D4622A")  // bold terracotta
+    static let themeAccentMid  = Color(hex: "#E8956A")  // medium
+    static let themeAccentSoft = Color(hex: "#FAE5D8")  // very soft bg
+
+    // Text
+    static let themeText     = Color(hex: "#18130F")  // deep brown-black
+    static let themeTextMid  = Color(hex: "#5A4A3F")  // readable mid
+    static let themeTextSoft = Color(hex: "#9C8B82")  // placeholder/caption
+
+    // Border
+    static let themeBorder = Color(hex: "#D8CFC7")
+
+    // Semantic
+    static let themeGreen      = Color(hex: "#1E7A45")  // bold green
+    static let themeGreenSoft  = Color(hex: "#D4EDE0")
+    static let themeWarn       = Color(hex: "#C44B1A")  // bold warn
+    static let themeWarnSoft   = Color(hex: "#FAE0D4")
+    static let themeWarnBorder = Color(hex: "#E8956A")
+
     // Category colors
-    static let themeCategoryTop         = Color(hex: "#7B9E87")
-    static let themeCategoryBottom      = Color(hex: "#7B8FA6")
-    static let themeCategoryDress       = Color(hex: "#A67B8A")
-    static let themeCategoryOuterwear   = Color(hex: "#8A7B6B")
-    static let themeCategoryShoes       = Color(hex: "#A68B5B")
-    static let themeCategoryAccessories = Color(hex: "#9B8EA6")
+    static let themeCategoryTop         = Color(hex: "#2E8B57")  // sea green
+    static let themeCategoryBottom      = Color(hex: "#2B6CB0")  // royal blue
+    static let themeCategoryDress       = Color(hex: "#9B2C7E")  // magenta
+    static let themeCategoryOuterwear   = Color(hex: "#7B4F2E")  // brown
+    static let themeCategoryShoes       = Color(hex: "#C47A1E")  // amber
+    static let themeCategoryAccessories = Color(hex: "#6B46A0")  // purple
 }
 
 extension Color {

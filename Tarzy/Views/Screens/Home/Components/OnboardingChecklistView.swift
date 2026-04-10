@@ -46,21 +46,21 @@ struct OnboardingChecklistView: View {
         VStack(alignment: .leading, spacing: 0) {
 
             // header
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
                     Image(systemName: "hand.wave.fill")
-                        .font(.custom("DMSans-SemiBold", size: 16))
+                        .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Color.themeAccent)
                     Text("Welcome to Tarzy")
-                        .font(.custom("DMSans-SemiBold", size: 16))
+                        .font(.custom("DMSans-Bold", size: 17))
                         .foregroundStyle(Color.themeText)
                 }
                 Text("Let's build your first outfit")
-                    .font(.custom("DMSans-Regular", size: 12))
+                    .font(.custom("DMSans-Regular", size: 13))
                     .foregroundStyle(Color.themeTextSoft)
             }
             .padding(.horizontal, 18)
-            .padding(.top, 16)
+            .padding(.top, 18)
             .padding(.bottom, 14)
 
             Divider()
@@ -108,40 +108,33 @@ struct OnboardingChecklistView: View {
             ) { }
         }
         .background(Color.themeSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(Color.themeBorder, lineWidth: 1.5)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .shadow(color: Color.themeText.opacity(0.09), radius: 12, x: 0, y: 4)
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
     }
 
     // MARK: - Empty Today Card
     private var emptyTodayCard: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             Image(systemName: "tshirt")
-                .font(.system(size: 28))
+                .font(.system(size: 32))
                 .foregroundStyle(Color.themeAccentMid)
 
             Text("What are you wearing today?")
-                .font(.custom("DMSans-SemiBold", size: 14))
+                .font(.custom("DMSans-Bold", size: 15))
                 .foregroundStyle(Color.themeText)
 
             Text("Add some outfits first,\nthen I'll suggest what to wear")
-                .font(.custom("DMSans-Regular", size: 12))
+                .font(.custom("DMSans-Regular", size: 13))
                 .foregroundStyle(Color.themeTextSoft)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
+        .padding(.vertical, 32)
         .background(Color.themeSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6]))
-                .foregroundStyle(Color.themeBorder)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .shadow(color: Color.themeText.opacity(0.07), radius: 8, x: 0, y: 2)
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
     }
@@ -172,34 +165,34 @@ private struct StepRowView: View {
     let onTap: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            
+        HStack(spacing: 14) {
+
             // left side: number inside circle or checkmark
             ZStack {
                 Circle()
                     .fill(circleFill)
-                    .frame(width: 26, height: 26)
+                    .frame(width: 28, height: 28)
 
                 if isDone {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(.white)
                 } else {
                     Text("\(number)")
-                        .font(.custom("DMSans-SemiBold", size: 11))
+                        .font(.custom("DMSans-Bold", size: 12))
                         .foregroundStyle(numberColor)
                 }
             }
 
             // body: title and subtitle
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.custom("DMSans-SemiBold", size: 13))
+                    .font(.custom("DMSans-SemiBold", size: 14))
                     .foregroundStyle(isDone ? Color.themeTextSoft : Color.themeText)
                     .strikethrough(isDone, color: Color.themeTextSoft)
 
                 Text(subtitle)
-                    .font(.custom("DMSans-Regular", size: 11))
+                    .font(.custom("DMSans-Regular", size: 12))
                     .foregroundStyle(Color.themeTextSoft)
             }
 
@@ -208,18 +201,18 @@ private struct StepRowView: View {
             // right side: show icon only if active
             if isActive {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Color.themeAccentMid)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color.themeAccent)
             }
         }
         .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .contentShape(Rectangle()) // all row can be tapped
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
         .onTapGesture {
             guard isActive else { return }
             onTap()
         }
-        .opacity(isDone || isActive ? 1 : 0.4)
+        .opacity(isDone || isActive ? 1 : 0.35)
     }
 
     private var circleFill: Color {

@@ -38,21 +38,18 @@ struct ForgottenOutfitCardView: View {
                 onWearIt()
             } label: {
                 Text("Wear it")
-                    .font(.custom("DMSans-SemiBold", size: 11))
-                    .foregroundStyle(Color.themeAccent)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Color.themeAccentSoft)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .font(.custom("DMSans-SemiBold", size: 12))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(Color.themeAccent)
+                    .clipShape(Capsule())
             }
         }
         .padding(14)
         .background(Color.themeSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(Color.themeBorder, lineWidth: 1.5)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .shadow(color: Color.themeText.opacity(0.08), radius: 8, x: 0, y: 2)
     }
 
     // MARK: - Thumbnail
@@ -69,7 +66,7 @@ struct ForgottenOutfitCardView: View {
                     .foregroundStyle(Color.themeAccentMid)
             }
         }
-        .frame(width: 44, height: 44)
+        .frame(width: 48, height: 48)
         .background(Color.themeSurface2)
         .clipShape(RoundedRectangle(cornerRadius: 10))
     }

@@ -29,37 +29,37 @@ struct ClothingItemCard: View {
             .frame(maxWidth: .infinity)
             .clipped()
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.name)
-                        .font(.custom("DMSans-SemiBold", size: 14))
-                        .lineLimit(1)
-                        .foregroundStyle(Color.themeText)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.name)
+                    .font(.custom("DMSans-SemiBold", size: 14))
+                    .lineLimit(1)
+                    .foregroundStyle(Color.themeText)
 
-                    HStack(spacing: 6) {
-                        Text(item.category.rawValue)
+                HStack(spacing: 6) {
+                    Text(item.category.rawValue)
+                        .font(.custom("DMSans-Regular", size: 12))
+                        .foregroundStyle(Color.themeTextSoft)
+
+                    if let season = item.season {
+                        Text("·")
                             .font(.custom("DMSans-Regular", size: 12))
                             .foregroundStyle(Color.themeTextSoft)
-
-                        if let season = item.season {
-                            Text("·")
+                        HStack(spacing: 3) {
+                            Image(systemName: season.icon)
+                                .font(.system(size: 10))
+                            Text(season.rawValue)
                                 .font(.custom("DMSans-Regular", size: 12))
-                                .foregroundStyle(Color.themeTextSoft)
-                            HStack(spacing: 3) {
-                                Image(systemName: season.icon)
-                                    .font(.system(size: 10))
-                                Text(season.rawValue)
-                                    .font(.custom("DMSans-Regular", size: 12))
                         }
                         .foregroundStyle(season.color)
                     }
                 }
             }
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.themeSurface)
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.themeSurface)
         }
         .background(Color.themeSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .shadow(color: Color.themeText.opacity(0.06), radius: 4, y: 2)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .shadow(color: Color.themeText.opacity(0.08), radius: 8, x: 0, y: 2)
     }
 }

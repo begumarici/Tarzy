@@ -27,20 +27,16 @@ struct FilterChip: View {
             HStack(spacing: 5) {
                 if let icon {
                     Image(systemName: icon)
-                        .font(.caption)
+                        .font(.system(size: 11, weight: .semibold))
                 }
                 Text(title)
-                    .font(.subheadline)
+                    .font(.custom("DMSans-SemiBold", size: 13))
             }
             .padding(.horizontal, 14)
-            .padding(.vertical, 7)
+            .padding(.vertical, 8)
             .background(isSelected ? color : Color.themeSurface2)
             .foregroundStyle(isSelected ? .white : Color.themeTextMid)
             .clipShape(Capsule())
-            .overlay(
-                Capsule()
-                    .strokeBorder(isSelected ? Color.clear : Color.themeBorder, lineWidth: 1)
-            )
         }
         .buttonStyle(.plain)
     }

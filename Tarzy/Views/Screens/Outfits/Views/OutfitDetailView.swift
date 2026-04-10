@@ -21,13 +21,14 @@ struct OutfitDetailView: View {
                 // MARK: - Hero Card
                 OutfitCard(outfit: outfit, showName: false, isCompact: false)
                     .padding(.horizontal)
-                    .shadow(color: .black.opacity(0.08), radius: 10, y: 5)
+                    .shadow(color: .black.opacity(0.08), radius: 12, y: 6)
 
                 // MARK: - Name & Tags
-                VStack(spacing: 16) {
+                VStack(spacing: 14) {
                     Text(outfit.name)
                         .font(.title2)
                         .fontWeight(.bold)
+                        .foregroundStyle(Color.themeText)
                         .multilineTextAlignment(.center)
 
                     HStack(spacing: 8) {
@@ -51,52 +52,75 @@ struct OutfitDetailView: View {
                     }
                 }
 
-                Divider().padding(.horizontal)
-
-                // MARK: - Button
-                VStack(spacing: 0) {
+                // MARK: - Wear / Edit Buttons
+                HStack(spacing: 10) {
                     if outfit.isWornToday {
                         Button {
                             withAnimation { viewModel.undoTodaysWear(outfit: outfit, context: modelContext) }
                         } label: {
-                            HStack {
+                            HStack(spacing: 8) {
                                 Image(systemName: "arrow.uturn.backward.circle")
-                                Text("Worn Today · Undo")
+                                Text("Undo Wear")
                             }
                             .font(.headline)
                             .foregroundStyle(Color.themeWarn)
                             .frame(maxWidth: .infinity)
-                            .padding()
+                            .padding(.vertical, 14)
                             .background(Color.themeWarnSoft)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
-                        .padding(.horizontal, 30)
                     } else {
                         Button {
                             withAnimation { viewModel.logWear(outfit: outfit, context: modelContext) }
                         } label: {
-                            HStack {
+                            HStack(spacing: 8) {
                                 Image(systemName: "calendar.badge.plus")
                                 Text("Log Wear Today")
                             }
                             .font(.headline)
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
-                            .padding()
+                            .padding(.vertical, 14)
                             .background(Color.themeAccent)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .shadow(color: Color.themeAccent.opacity(0.3), radius: 5, y: 3)
+                            .shadow(color: Color.themeAccent.opacity(0.3), radius: 6, y: 3)
                         }
-                        .padding(.horizontal, 30)
+                    }
+
+                    Button {
+                        viewModel.showEditSheet = true
+                    } label: {
+                        Image(systemName: "pencil")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(Color.themeAccent)
+                            .frame(width: 50, height: 50)
+                            .background(Color.themeAccentSoft)
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
                 }
+                .padding(.horizontal)
+
+                Divider().padding(.horizontal)
 
                 // MARK: - Items List
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Items in this Look")
-                        .font(.headline)
-                        .padding(.horizontal)
-                        .padding(.top, 10)
+                    HStack {
+                        Text("Items in this Look")
+                            .font(.headline)
+                            .foregroundStyle(Color.themeText)
+                        Spacer()
+                        if !outfit.clothingItems.isEmpty {
+                            Text("\(outfit.clothingItems.count)")
+                                .font(.subheadline)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(Color.themeAccent)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(Color.themeAccentSoft)
+                                .clipShape(Capsule())
+                        }
+                    }
+                    .padding(.horizontal)
 
                     if outfit.clothingItems.isEmpty {
                         HStack(spacing: 12) {
@@ -115,34 +139,33 @@ struct OutfitDetailView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
-                        .background(Color.themeSurface2)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .background(Color.themeSurface)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .shadow(color: Color.themeText.opacity(0.05), radius: 6, y: 2)
                         .padding(.horizontal)
                         .padding(.bottom, 12)
                     } else {
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 15) {
+                            HStack(spacing: 14) {
                                 ForEach(outfit.clothingItems) { item in
                                     NavigationLink {
                                         ClothingDetailView(item: item)
                                     } label: {
-                                        VStack {
+                                        VStack(spacing: 6) {
                                             if let image = viewModel.itemImage(for: item) {
                                                 Image(uiImage: image)
                                                     .resizable()
                                                     .scaledToFill()
                                                     .frame(width: 90, height: 90)
                                                     .clipShape(RoundedRectangle(cornerRadius: 12))
-                                                    .overlay(
-                                                        RoundedRectangle(cornerRadius: 12)
-                                                            .stroke(Color.themeBorder, lineWidth: 1)
-                                                    )
+                                                    .shadow(color: Color.themeText.opacity(0.07), radius: 4, y: 2)
                                             }
                                             Text(item.name)
                                                 .font(.caption)
+                                                .fontWeight(.medium)
                                                 .lineLimit(1)
                                                 .frame(width: 90)
-                                                .foregroundStyle(Color.themeText)
+                                                .foregroundStyle(Color.themeTextMid)
                                         }
                                     }
                                     .buttonStyle(.plain)
@@ -156,13 +179,9 @@ struct OutfitDetailView: View {
             }
             .padding(.vertical)
         }
+        .background(Color.themeBg)
         .navigationTitle("Outfit Detail")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button("Edit") { viewModel.showEditSheet = true }
-            }
-        }
         .sheet(isPresented: $viewModel.showEditSheet) {
             NavigationStack {
                 OutfitFinalizeView(

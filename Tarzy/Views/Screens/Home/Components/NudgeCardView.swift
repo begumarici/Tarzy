@@ -11,24 +11,23 @@ struct NudgeCardView: View {
     let message: String // "Add 3 more outfits so I can start suggesting what to wear"
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Image(systemName: "lightbulb.fill")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(Color.themeWarn)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(.white)
+                .frame(width: 32, height: 32)
+                .background(Color.themeWarn)
+                .clipShape(Circle())
 
             Text(message)
-                .font(.custom("DMSans-Medium", size: 12))
+                .font(.custom("DMSans-Medium", size: 13))
                 .foregroundStyle(Color.themeWarn)
                 .lineLimit(2)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.themeWarnSoft)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(Color.themeWarnBorder, lineWidth: 1.5)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 }

@@ -64,32 +64,27 @@ struct WardrobeView: View {
     // MARK: - Header
     private var wardrobeHeader: some View {
         HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Wardrobe")
-                    .font(.custom("DMSans-Regular", size: 26))
-                    .foregroundStyle(Color.themeText)
-            }
-            
+            Text("Wardrobe")
+                .font(.custom("DMSans-Regular", size: 26))
+                .foregroundStyle(Color.themeText)
+
             Spacer()
             
             // Filter button
             Button {
                 viewModel.toggleFilter()
             } label: {
-                HStack(spacing: 4) {
+                HStack(spacing: 5) {
                     Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 13, weight: .semibold))
                     Text("Filter")
                         .font(.custom("DMSans-SemiBold", size: 12))
                 }
                 .foregroundStyle(viewModel.isFilterVisible ? .white : Color.themeAccent)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background( viewModel.isFilterVisible ? Color.themeAccent : Color.themeSurface )
-                .clipShape(RoundedRectangle(cornerRadius: 9))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 9)
-                        .strokeBorder(Color.themeBorder, lineWidth: 1.5))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(viewModel.isFilterVisible ? Color.themeAccent : Color.themeAccentSoft)
+                .clipShape(Capsule())
             }
             
             
@@ -102,11 +97,11 @@ struct WardrobeView: View {
                 }
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(.white)
-                    .frame(width: 32, height: 32)
+                    .frame(width: 34, height: 34)
                     .background(Color.themeAccent)
-                    .clipShape(RoundedRectangle(cornerRadius: 9))
+                    .clipShape(Circle())
             }
         }
         .padding(.horizontal, 20)
@@ -115,37 +110,46 @@ struct WardrobeView: View {
     }
     
     // MARK: - Segmented Control
-    private var segmentedControl: some View {
-        HStack(spacing: 0) {
-            tabButton(title: "Wardrobe", tab: .wardrobe)
-            tabButton(title: "Outfits", tab: .outfits)
-        }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 12)
-    }
-    
-    private func tabButton(title: String, tab: WardrobeViewModel.Tab) -> some View {
-        let isSelected = viewModel.selectedTab == tab
-        return Button {
-            withAnimation(.easeInOut(duration: 0.15)) {
-                viewModel.selectedTab = tab
-                viewModel.onTabChange()
-            }
-        } label: {
-            Text(title)
-                .font(.custom("DMSans-SemiBold", size: 13))
-                .foregroundStyle(isSelected ? .white : Color.themeTextSoft)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(isSelected ? Color.themeAccent : Color.themeSurface)
-                .clipShape(RoundedRectangle(cornerRadius: 9))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 9)
-                        .strokeBorder(Color.themeBorder, lineWidth: 1.5)
-                )
-        }
-    }
-    
+   private var segmentedControl: some View {
+       HStack(spacing: 0) {
+           tabButton(title: "Wardrobe", tab: .wardrobe)
+           tabButton(title: "Outfits", tab: .outfits)
+       }
+       .padding(4)
+       .background(Color.themeSurface2)
+       .clipShape(Capsule())
+       .padding(.horizontal, 20)
+       .padding(.bottom, 12)
+   }
+
+   private func tabButton(title: String, tab: WardrobeViewModel.Tab) -> some View {
+       let isSelected = viewModel.selectedTab == tab
+       return Button {
+           withAnimation(.easeInOut(duration: 0.08)) {
+               viewModel.selectedTab = tab
+               viewModel.onTabChange()
+           }
+       } label: {
+           Text(title)
+               .font(.custom("DMSans-Bold", size: 13))
+               .foregroundStyle(isSelected ? .white : Color.themeTextMid)
+               .frame(maxWidth: .infinity)
+               .padding(.vertical, 9)
+               .background(
+                   Group {
+                       if isSelected {
+                           Capsule()
+                               .fill(Color.themeAccent)
+                               .shadow(color: Color.themeAccent.opacity(0.3), radius: 6, y: 2)
+                       } else {
+                           Capsule().fill(Color.clear)
+                       }
+                   }
+               )
+       }
+       .buttonStyle(.plain)
+   }
+
     // MARK: - Filter Panel
     @ViewBuilder
     private var filterPanel: some View {

@@ -31,14 +31,14 @@ struct TodayCardView: View {
             
             // header: outfit info
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Label("Suggested for today", systemImage: "sparkles")
-                        .font(.custom("DMSans-SemiBold", size: 10))
-                        .foregroundStyle(Color.themeAccentMid)
+                        .font(.custom("DMSans-SemiBold", size: 11))
+                        .foregroundStyle(Color.themeAccent)
                         .textCase(.uppercase)
-                        .tracking(0.8)
+                        .tracking(0.6)
                     Text(outfit.name)
-                        .font(.custom("DMSans-SemiBold", size: 16))
+                        .font(.custom("DMSans-Bold", size: 17))
                         .foregroundStyle(Color.themeText)
                 }
                 Spacer()
@@ -69,9 +69,9 @@ struct TodayCardView: View {
                 } label: {
                     Text("Show another")
                         .font(.custom("DMSans-Medium", size: 13))
-                        .foregroundStyle(Color.themeTextSoft)
+                        .foregroundStyle(Color.themeTextMid)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 13)
+                        .padding(.vertical, 14)
                 }
 
                 Divider()
@@ -82,23 +82,20 @@ struct TodayCardView: View {
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(size: 12, weight: .bold))
                         Text("Wear It")
-                            .font(.custom("DMSans-Semibold", size: 13))
+                            .font(.custom("DMSans-Bold", size: 13))
                     }
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 13)
+                    .padding(.vertical, 14)
                     .background(Color.themeAccent)
                 }
             }
         }
         .background(Color.themeSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(Color.themeBorder, lineWidth: 1.5)
-         )
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .shadow(color: Color.themeText.opacity(0.1), radius: 12, x: 0, y: 4)
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
     }
@@ -110,14 +107,14 @@ struct TodayCardView: View {
             
             // header: today's outfit
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Label("Today's Outfit", systemImage: "checkmark.circle.fill")
-                        .font(.custom("DMSans-SemiBold", size: 10))
+                        .font(.custom("DMSans-SemiBold", size: 11))
                         .foregroundStyle(Color.themeGreen)
                         .textCase(.uppercase)
-                        .tracking(0.8)
+                        .tracking(0.6)
                     Text(outfit.name)
-                        .font(.custom("DMSans-SemiBold", size: 16))
+                        .font(.custom("DMSans-Bold", size: 17))
                         .foregroundStyle(Color.themeText)
                 }
                 Spacer()
@@ -125,7 +122,7 @@ struct TodayCardView: View {
                     onChangeTapped()
                 }
                 .font(.custom("DMSans-Medium", size: 13))
-                .foregroundStyle(Color.themeTextSoft)
+                .foregroundStyle(Color.themeTextMid)
             }
             .padding(16)
 
@@ -135,38 +132,32 @@ struct TodayCardView: View {
             OutfitBodyGridView(outfit: outfit)
         }
         .background(Color.themeSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(Color.themeBorder, lineWidth: 1.5)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .shadow(color: Color.themeText.opacity(0.1), radius: 12, x: 0, y: 4)
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
     }
 
     // MARK: - No Outfits Card
     private var noOutfitsCard: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             Image(systemName: "tshirt")
-                .font(.system(size: 28))
+                .font(.system(size: 32))
                 .foregroundStyle(Color.themeAccentMid)
             Text("What are you wearing today?")
-                .font(.custom("DMSans-SemiBold", size: 14))
+                .font(.custom("DMSans-Bold", size: 15))
                 .foregroundStyle(Color.themeText)
             Text("Add some outfits first, then I'll suggest what to wear.")
-                .font(.custom("DMSans-Regular", size: 12))
+                .font(.custom("DMSans-Regular", size: 13))
                 .foregroundStyle(Color.themeTextSoft)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
+        .padding(.vertical, 32)
         .padding(.horizontal, 20)
         .background(Color.themeSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(Color.themeBorder.opacity(0.6), lineWidth: 1.5, antialiased: true)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .shadow(color: Color.themeText.opacity(0.08), radius: 10, x: 0, y: 3)
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
     }

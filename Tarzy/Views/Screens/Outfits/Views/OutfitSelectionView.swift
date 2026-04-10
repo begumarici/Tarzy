@@ -72,12 +72,15 @@ struct OutfitSelectionView: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { isPresented = false }
+                    .foregroundStyle(Color.themeTextMid)
             }
             ToolbarItem(placement: .confirmationAction) {
                 NavigationLink {
                     OutfitFinalizeView(viewModel: viewModel, existingOutfit: nil, isPresented: $isPresented)
                 } label: {
                     Text("Next")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(viewModel.selectedItems.isEmpty ? Color.themeTextSoft : Color.themeAccent)
                 }
                 .disabled(viewModel.selectedItems.isEmpty)
             }

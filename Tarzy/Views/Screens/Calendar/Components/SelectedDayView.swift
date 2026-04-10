@@ -30,10 +30,10 @@ struct SelectedDayView: View {
                         onLogTapped()
                     } label: {
                         Label("Log Outfit", systemImage: "plus")
-                            .font(.custom("DMSans-SemiBold", size: 12))
+                            .font(.custom("DMSans-Bold", size: 12))
                             .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
                             .background(Color.themeAccent)
                             .clipShape(Capsule())
                     }
@@ -62,9 +62,9 @@ struct SelectedDayView: View {
         VStack(spacing: 0) {
 
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(entry.outfit.name)
-                        .font(.custom("DMSans-SemiBold", size: 16))
+                        .font(.custom("DMSans-Bold", size: 16))
                         .foregroundStyle(Color.themeText)
                     HStack(spacing: 6) {
                         if let season = entry.outfit.season {
@@ -81,11 +81,11 @@ struct SelectedDayView: View {
                     onDelete(entry)
                 } label: {
                     Image(systemName: "trash")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Color.themeTextSoft)
-                        .frame(width: 30, height: 30)
-                        .background(Color.themeSurface2)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Color.themeWarn)
+                        .frame(width: 32, height: 32)
+                        .background(Color.themeWarnSoft)
+                        .clipShape(Circle())
                 }
             }
             .padding(16)
@@ -95,38 +95,31 @@ struct SelectedDayView: View {
             OutfitBodyGridView(outfit: entry.outfit)
         }
         .background(Color.themeSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(Color.themeBorder, lineWidth: 1.5)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .shadow(color: Color.themeText.opacity(0.09), radius: 10, x: 0, y: 3)
     }
 
     // MARK: - Empty State
     private var emptyState: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             Image(systemName: "tshirt")
-                .font(.system(size: 28))
+                .font(.system(size: 32))
                 .foregroundStyle(Color.themeAccentMid)
 
             Text("No outfit logged")
-                .font(.custom("DMSans-SemiBold", size: 14))
+                .font(.custom("DMSans-Bold", size: 15))
                 .foregroundStyle(Color.themeText)
 
             Text("Tap 'Log Outfit' to add\nwhat you wore this day")
-                .font(.custom("DMSans-Regular", size: 12))
+                .font(.custom("DMSans-Regular", size: 13))
                 .foregroundStyle(Color.themeTextSoft)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 36)
+        .padding(.vertical, 40)
         .background(Color.themeSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6]))
-                .foregroundStyle(Color.themeBorder)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .shadow(color: Color.themeText.opacity(0.07), radius: 8, x: 0, y: 2)
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
     }
