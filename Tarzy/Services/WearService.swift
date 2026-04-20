@@ -18,6 +18,8 @@ struct WearService {
         if outfit.lastWornDate == nil || date > outfit.lastWornDate! {
             outfit.lastWornDate = date
         }
+        
+        try? context.save()
     }
 
     // MARK: - Remove
@@ -29,5 +31,7 @@ struct WearService {
             .filter { $0.id != entry.id }
             .sorted { $0.date > $1.date }
             .first?.date
+        
+        try? context.save()
     }
 }

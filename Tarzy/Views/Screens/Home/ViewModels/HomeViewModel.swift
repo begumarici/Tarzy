@@ -115,21 +115,31 @@ final class HomeViewModel {
                 .map { $0.outfit.persistentModelID }
         )
         
-        let candidates = outfits
+        var candidates = outfits
             .filter { !recentlyWornIDs.contains($0.persistentModelID) }
-            .sorted {
-                let aMatch = $0.season == currentSeason
-                let bMatch = $1.season == currentSeason
-                if aMatch != bMatch { return aMatch }
-                return ($0.daysSinceLastWorn ?? 999) > ($1.daysSinceLastWorn ?? 999)
-            }
+           
+        if candidates.isEmpty {
+            let wornVeryRecentlyIDs = Set(
+                wearEntries
+                    .filter { $0.daysAgo <= 1 }
+                    .map { $0.outfit.persistentModelID }
+                )
+            candidates = outfits.filter { !wornVeryRecentlyIDs.contains($0.persistentModelID)}
+        }
         
         let pool = candidates.isEmpty ? outfits : candidates
-        guard !pool.isEmpty else { return nil }
         
-        // limit the index based on pool size
-        suggestionIndex = suggestionIndex % pool.count
-        return pool[suggestionIndex]
+        let sortedPool = pool.sorted {
+            let aMatch = $0.season == currentSeason
+            let bMatch = $1.season == currentSeason
+            
+            if aMatch != bMatch { return aMatch }
+            
+            return ($0.daysSinceLastWorn ?? Int.max) > ($1.daysSinceLastWorn ?? Int.max)
+        }
+        
+        let safeIndex = suggestionIndex % sortedPool.count
+        return sortedPool[safeIndex]
     }
 
     
@@ -143,9 +153,7 @@ final class HomeViewModel {
     /// calls on "Show another" button
     func showNextSuggestion() {
         suggestionIndex += 1
-        if let next = suggestOutfit() {
-            todayState = .suggestion(next)
-        }
+        refreshTodayState()
     }
     
     /// calls on "Change" button
