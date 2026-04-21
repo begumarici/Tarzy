@@ -87,22 +87,35 @@ struct OutfitCard: View {
     // MARK: - Subviews
     private var clothingStack: some View {
         let hasDress = organized.tops.first?.category == .dress
+
+        // Her kategori için gerçekçi yükseklik oranları
+        let totalParts: CGFloat = {
+            var parts: CGFloat = 0
+            if !organized.outerwear.isEmpty { parts += 2.2 }
+            if !organized.tops.isEmpty      { parts += hasDress ? 3.5 : 1.8 }
+            if !organized.bottoms.isEmpty && !hasDress { parts += 2.5 }
+            if !organized.shoes.isEmpty     { parts += 1.0 }
+            return max(parts, 1)
+        }()
+
+        let unit = (imageAreaHeight - (isCompact ? 30 : 40)) / totalParts
+
         return VStack(spacing: slotSpacing) {
             if let item = organized.outerwear.first {
                 SlotView(item: item, extras: organized.outerwear.count - 1, isCompact: isCompact)
-                    .frame(height: rowHeight).zIndex(3)
+                    .frame(height: unit * 2.2).zIndex(3)
             }
             if let item = organized.tops.first {
                 SlotView(item: item, extras: organized.tops.count - 1, isCompact: isCompact)
-                    .frame(height: rowHeight).zIndex(2)
+                    .frame(height: unit * (hasDress ? 3.5 : 1.8)).zIndex(2)
             }
             if let item = organized.bottoms.first, !hasDress {
                 SlotView(item: item, extras: organized.bottoms.count - 1, isCompact: isCompact)
-                    .frame(height: rowHeight).zIndex(1)
+                    .frame(height: unit * 2.5).zIndex(1)
             }
             if let item = organized.shoes.first {
                 SlotView(item: item, extras: organized.shoes.count - 1, isCompact: isCompact)
-                    .frame(height: rowHeight).zIndex(0)
+                    .frame(height: unit * 1.0).zIndex(0)
             }
         }
     }
