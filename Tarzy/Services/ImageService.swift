@@ -10,12 +10,16 @@ import UIKit
 class ImageService {
     static let shared = ImageService()
     
+    // MARK: - Cache
+    private let imageCache = NSCache<NSString, UIImage>()
+    
     // MARK: - Configuration
     private let compressionQuality: CGFloat = 0.7
-    private let maxImageDimension: CGFloat = 1024
+    private let maxImageDimension: CGFloat = 800
     
     private init() {
         createImagesDirectoryIfNeeded()
+        imageCache.countLimit = 100
     }
     
     // MARK: - Directory
@@ -41,30 +45,31 @@ class ImageService {
         
         // Use PNG if image has transparency (background removed), JPEG otherwise
         let hasTransparency = imageHasTransparency(resizedImage)
+        var filename: String?
         
         if hasTransparency {
             guard let imageData = resizedImage.pngData() else { return nil }
-            let filename = "\(UUID().uuidString).png"
-            let fileURL = imagesDirectory.appendingPathComponent(filename)
+            let name = "\(UUID().uuidString).png"
+            let fileURL = imagesDirectory.appendingPathComponent(name)
             do {
                 try imageData.write(to: fileURL)
-                return filename
-            } catch {
-                return nil
-            }
+                filename = name
+            } catch { return nil }
         } else {
-            guard let imageData = resizedImage.jpegData(compressionQuality: compressionQuality) else {
-                return nil
-            }
-            let filename = "\(UUID().uuidString).jpg"
-            let fileURL = imagesDirectory.appendingPathComponent(filename)
+            guard let imageData = resizedImage.jpegData(compressionQuality: compressionQuality) else { return nil }
+            let name = "\(UUID().uuidString).jpg"
+            let fileURL = imagesDirectory.appendingPathComponent(name)
             do {
                 try imageData.write(to: fileURL)
-                return filename
-            } catch {
-                return nil
-            }
+                filename = name
+            } catch { return nil }
         }
+        
+        if let filename = filename {
+            imageCache.setObject(resizedImage, forKey: filename as NSString)
+        }
+        
+        return filename
     }
     
     // MARK: - Load
@@ -73,13 +78,19 @@ class ImageService {
             return nil
         }
         
+        if let cachedImage = imageCache.object(forKey: filename as NSString) {
+            return cachedImage
+        }
+        
         let fileURL = imagesDirectory.appendingPathComponent(filename)
         
-        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+        guard FileManager.default.fileExists(atPath: fileURL.path),
+              let image = UIImage(contentsOfFile: fileURL.path) else {
             return nil
         }
         
-        return UIImage(contentsOfFile: fileURL.path)
+        imageCache.setObject(image, forKey: filename as NSString)
+        return image
     }
     
     // MARK: - Delete
@@ -88,6 +99,7 @@ class ImageService {
             return
         }
         
+        imageCache.removeObject(forKey: filename as NSString)
         let fileURL = imagesDirectory.appendingPathComponent(filename)
         try? FileManager.default.removeItem(at: fileURL)
     }

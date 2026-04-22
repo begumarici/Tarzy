@@ -34,7 +34,7 @@ struct WardrobeStatsSectionView: View {
         VStack(spacing: 0) {
             SectionHeaderView(title: "Wardrobe Stats")
 
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 StatCard(icon: "tshirt", value: "\(totalItems)", label: "items")
                 StatCard(icon: "sparkles", value: "\(totalOutfits)", label: "outfits")
                 StatCard(icon: "calendar", value: "\(totalDaysLogged)", label: "days logged")
@@ -52,27 +52,24 @@ private struct StatCard: View {
     let label: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(Color.themeAccentMid)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Color.themeAccent)
 
             Text(value)
-                .font(.custom("DMSans-Bold", size: 20))
+                .font(.custom("DMSans-Bold", size: 22))
                 .foregroundStyle(Color.themeText)
 
             Text(label)
-                .font(.custom("DMSans-Regular", size: 10))
+                .font(.custom("DMSans-Regular", size: 11))
                 .foregroundStyle(Color.themeTextSoft)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .padding(.vertical, 14)
         .background(Color.themeSurface)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(Color.themeBorder, lineWidth: 1.5)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .shadow(color: Color.themeText.opacity(0.07), radius: 6, x: 0, y: 2)
     }
 }

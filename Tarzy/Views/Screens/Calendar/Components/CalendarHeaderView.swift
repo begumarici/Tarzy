@@ -27,15 +27,11 @@ struct CalendarHeaderView: View {
                     onPrevious()
                 } label: {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(Color.themeAccent)
-                        .frame(width: 32, height: 32)
-                        .background(Color.themeSurface)
-                        .clipShape(RoundedRectangle(cornerRadius: 9))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 9)
-                                .strokeBorder(Color.themeBorder, lineWidth: 1.5)
-                        )
+                        .frame(width: 34, height: 34)
+                        .background(Color.themeAccentSoft)
+                        .clipShape(Circle())
                 }
                 
                 Spacer()
@@ -50,19 +46,11 @@ struct CalendarHeaderView: View {
                     onNext()
                 } label: {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(
-                            isCurrentWeek
-                            ? Color.themeTextSoft
-                            : Color.themeAccent
-                        )
-                        .frame(width: 32, height: 32)
-                        .background(Color.themeSurface)
-                        .clipShape(RoundedRectangle(cornerRadius: 9))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 9)
-                                .strokeBorder(Color.themeBorder, lineWidth: 1.5)
-                        )
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(isCurrentWeek ? Color.themeTextSoft : Color.themeAccent)
+                        .frame(width: 34, height: 34)
+                        .background(isCurrentWeek ? Color.themeSurface2 : Color.themeAccentSoft)
+                        .clipShape(Circle())
                 }
                 .disabled(isCurrentWeek)
             }

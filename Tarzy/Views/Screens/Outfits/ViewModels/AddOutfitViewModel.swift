@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import UIKit
 
 @Observable
 class AddOutfitViewModel {
@@ -16,6 +17,7 @@ class AddOutfitViewModel {
     var selectedItems: Set<ClothingItem> = []
     var season: Season?
     var occasion: Occasion?
+    var canvasSnapshot: UIImage? = nil
     
     var selectedCategory: ClothingCategory?
     var selectedSeason: Season?
@@ -78,6 +80,11 @@ class AddOutfitViewModel {
     func saveOutfit(context: ModelContext) {
         let outfit = Outfit(name: name, season: season, occasion: occasion)
         outfit.clothingItems = Array(selectedItems)
+        
+        if let snapshot = canvasSnapshot {
+            outfit.canvasImagePath = ImageService.shared.saveImage(snapshot)
+        }
+        
         context.insert(outfit)
     }
 }

@@ -1,9 +1,5 @@
-//
-//  TagView.swift
-//  Tarzy
-//
-//  Created by Begüm Arıcı on 15.03.2026.
-//
+// TagView.swift
+// Tarzy
 
 import SwiftUI
 
@@ -20,17 +16,17 @@ struct TagView: View {
 
     var body: some View {
         Text(text)
-            .font(.custom("DMSans-SemiBold", size: 10))
+            .font(.custom("DMSans-Bold", size: 10))
             .foregroundStyle(foregroundColor)
             .padding(.horizontal, 8)
-            .padding(.vertical, 3)
+            .padding(.vertical, 4)
             .background(backgroundColor)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .clipShape(Capsule())
     }
 
     private var foregroundColor: Color {
         switch style {
-        case .neutral: return Color.themeAccentMid
+        case .neutral: return Color.themeAccent
         case .green:   return Color.themeGreen
         case .warn:    return Color.themeWarn
         }

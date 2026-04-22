@@ -21,50 +21,38 @@ struct WeekStripView: View {
                 let isToday = date.isToday
                 let isFuture = date.isInFuture
 
-                VStack(spacing: 4) {
+                VStack(spacing: 6) {
                     
                     ZStack {
-                        RoundedRectangle(cornerRadius: 11)
-                            .fill(cellBackground(
-                                isSelected: isSelected,
-                                isToday: isToday,
-                                hasEntry: entry != nil
-                            ))
-                            .frame(width: 38, height: 38)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 11)
-                                    .strokeBorder(
-                                        cellBorder(
-                                            isSelected: isSelected,
-                                            isToday: isToday,
-                                            hasEntry: entry != nil
-                                        ),
-                                        lineWidth: 1.5
-                                    )
+                        Circle()
+                            .fill(cellBackground(isSelected: isSelected, isToday: isToday, hasEntry: entry != nil))
+                            .frame(width: 40, height: 40)
+                            .shadow(
+                                color: isSelected ? Color.themeAccent.opacity(0.4) : .clear,
+                                radius: 6, x: 0, y: 2
                             )
                         
                         if let entry = entry {
                             DayThumbnailView(outfit: entry.outfit)
-                                .frame(width: 28, height: 28)
-                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                                .frame(width: 30, height: 30)
+                                .clipShape(Circle())
                         } else {
-                            Image(systemName: "plus")
+                            Image(systemName: isToday && !isSelected ? "circle.fill" : "plus")
                                 .font(.system(
-                                    size: isToday ? 13 : 11,
-                                    weight: .medium
+                                    size: isToday && !isSelected ? 6 : 11,
+                                    weight: .bold
                                 ))
                                 .foregroundStyle(
-                                    isFuture
-                                    ? Color.themeTextSoft.opacity(0.3)
-                                    : isSelected
-                                    ? .white
-                                    : Color.themeTextSoft.opacity(0.7)
+                                    isFuture ? Color.themeTextSoft.opacity(0.3)
+                                    : isSelected ? .white
+                                    : isToday ? Color.themeAccent
+                                    : Color.themeTextSoft.opacity(0.6)
                                 )
                         }
                     }
                     
                     Text(date.weekdayLabel)
-                        .font(.custom("DMSans-SemiBold", size: 10))
+                        .font(.custom("DMSans-Bold", size: 10))
                         .tracking(0.6)
                         .foregroundStyle(
                             isSelected || isToday
@@ -73,7 +61,7 @@ struct WeekStripView: View {
                         )
                 }
                 .frame(maxWidth: .infinity)
-                .opacity(isFuture ? 0.4 : 1)
+                .opacity(isFuture ? 0.35 : 1)
                 .onTapGesture {
                     guard !isFuture else { return }
                     onDateTapped(date)
@@ -88,15 +76,8 @@ struct WeekStripView: View {
     private func cellBackground(isSelected: Bool, isToday: Bool, hasEntry: Bool) -> Color {
         if isSelected { return Color.themeAccent }
         if hasEntry   { return Color.themeAccentSoft }
-        if isToday    { return Color.themeAccentSoft}
-        return Color.themeSurface
-    }
-
-    private func cellBorder(isSelected: Bool, isToday: Bool, hasEntry: Bool) -> Color {
-        if isSelected { return Color.themeAccent }
-        if isToday    { return Color.themeAccent }
-        if hasEntry   { return Color.themeAccentMid }
-        return Color.themeBorder
+        if isToday    { return Color.themeAccentSoft }
+        return Color.themeSurface2
     }
 }
 

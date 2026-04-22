@@ -32,19 +32,15 @@ struct HomeHeaderView: View {
             HStack(spacing: 4) {
                 Image(systemName: "circle.hexagongrid.fill")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Color.themeAccent)
+                    .foregroundStyle(.white)
                 Text("—")
                     .font(.custom("DMSans-SemiBold", size: 13))
-                    .foregroundStyle(Color.themeAccent)
+                    .foregroundStyle(.white)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Color.themeSurface)
-            .clipShape(RoundedRectangle(cornerRadius: 9))
-            .overlay(
-                RoundedRectangle(cornerRadius: 9)
-                    .strokeBorder(Color.themeBorder, lineWidth: 1.5)
-            )
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Color.themeAccent)
+            .clipShape(Capsule())
         }
         .padding(.horizontal, 20)
         .padding(.top, 16)

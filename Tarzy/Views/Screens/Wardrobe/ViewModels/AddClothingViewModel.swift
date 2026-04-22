@@ -50,12 +50,21 @@ class AddClothingViewModel {
         }
     }
     
-    // MARK: - Actions
+    // MARK: - Image Processing
     func processImage(_ image: UIImage) async {
         await MainActor.run { isProcessingImage = true }
-        let result = await ImageProcessingService.shared.removeBackground(from: image)
+
+        // Background removal and Gemini analysis
+        async let processedImage = ImageProcessingService.shared.removeBackground(from: image)
+        async let analysis = GeminiService.shared.analyzeClothing(image: image)
+
+        let (result, geminiResult) = await (processedImage, analysis)
+
         await MainActor.run {
             self.selectedImage = result
+            if self.name.isEmpty, let geminiName = geminiResult?.name {
+                self.name = geminiName
+            }
             self.isProcessingImage = false
         }
     }
@@ -66,11 +75,18 @@ class AddClothingViewModel {
             if let data = try await newItem.loadTransferable(type: Data.self),
                let image = UIImage(data: data) {
                 await MainActor.run { isProcessingImage = true }
-                
-                let result = await ImageProcessingService.shared.removeBackground(from: image)
-                
+
+                // Background removal and Gemini analysis
+                async let processedImage = ImageProcessingService.shared.removeBackground(from: image)
+                async let analysis = GeminiService.shared.analyzeClothing(image: image)
+
+                let (result, geminiResult) = await (processedImage, analysis)
+
                 await MainActor.run {
                     self.selectedImage = result
+                    if self.name.isEmpty, let geminiName = geminiResult?.name {
+                        self.name = geminiName
+                    }
                     self.isProcessingImage = false
                 }
             }
@@ -79,6 +95,7 @@ class AddClothingViewModel {
         }
     }
 
+    // MARK: - Save / Update / Delete
     func saveItem(context: ModelContext, dismiss: DismissAction) {
         if isEditMode {
             updateExistingItem(context: context)

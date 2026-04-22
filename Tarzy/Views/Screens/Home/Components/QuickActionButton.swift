@@ -18,28 +18,25 @@ struct QuickActionButton: View {
         Button {
             onTap()
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 Image(systemName: icon)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Color.themeAccent)
-                    .frame(width: 28, height: 28)
-                    .background(Color.themeAccentSoft)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 32, height: 32)
+                    .background(Color.themeAccent)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
 
                 Text(label)
-                    .font(.custom("DMSans-SemiBold", size: 12))
+                    .font(.custom("DMSans-SemiBold", size: 13))
                     .foregroundStyle(Color.themeText)
 
                 Spacer()
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
             .background(Color.themeSurface)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(Color.themeBorder, lineWidth: 1.5)
-            )
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .shadow(color: Color.themeText.opacity(0.08), radius: 6, x: 0, y: 2)
         }
     }
 }

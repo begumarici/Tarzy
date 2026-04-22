@@ -23,13 +23,13 @@ struct SelectableClothingCard: View {
                     .foregroundStyle(.white)
                     .shadow(radius: 2)
                     .padding(8)
-                    .background(Circle().fill(.blue).padding(4))
+                    .background(Circle().fill(Color.themeAccent).padding(4))
                     .offset(x: 5, y: -5)
             }
         }
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(isSelected ? Color.blue : Color.clear, lineWidth: 3)
+                .stroke(isSelected ? Color.themeAccent : Color.clear, lineWidth: 3)
         )
         .scaleEffect(isSelected ? 0.95 : 1.0)
     }

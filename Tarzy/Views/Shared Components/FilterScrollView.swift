@@ -28,7 +28,7 @@ struct FilterScrollView<T: Hashable>: View {
                 FilterChip(title: allTitle,
                            icon: allIcon,
                            isSelected: selectedItem == nil,
-                           color: .gray,
+                           color: Color.themeTextMid
                 ) {
                     onSelectAll()
                 }

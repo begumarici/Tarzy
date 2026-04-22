@@ -19,12 +19,12 @@ enum ClothingCategory: String, Codable, CaseIterable {
 
     var color: Color {
         switch self {
-        case .top: return .blue
-        case .bottom: return .purple
-        case .dress: return .pink
-        case .outerwear: return .green
-        case .shoes: return .orange
-        case .accessories: return .yellow
+        case .top:         return Color.themeCategoryTop
+        case .bottom:      return Color.themeCategoryBottom
+        case .dress:       return Color.themeCategoryDress
+        case .outerwear:   return Color.themeCategoryOuterwear
+        case .shoes:       return Color.themeCategoryShoes
+        case .accessories: return Color.themeCategoryAccessories
         }
     }
 }
@@ -47,10 +47,10 @@ enum Season: String, Codable, CaseIterable {
 
     var color: Color {
         switch self {
-        case .spring: return .green
-        case .summer: return .yellow
-        case .fall: return .orange
-        case .winter: return .blue
+        case .spring: return Color.themeCategoryTop
+        case .summer: return Color.themeAccent
+        case .fall:   return Color.themeWarn
+        case .winter: return Color.themeCategoryBottom
         }
     }
     
@@ -87,12 +87,12 @@ enum Occasion: String, Codable, CaseIterable {
 
     var color: Color {
         switch self {
-        case .work: return .blue
-        case .casual: return .green
-        case .sport: return .orange
-        case .formal: return .black
-        case .party: return .pink
-        case .special: return .purple
+        case .work:    return Color.themeTextMid
+        case .casual:  return Color.themeCategoryTop
+        case .sport:   return Color.themeWarn
+        case .formal:  return Color.themeText
+        case .party:   return Color.themeCategoryDress
+        case .special: return Color.themeAccent
         }
     }
 }

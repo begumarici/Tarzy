@@ -20,6 +20,7 @@ final class Outfit {
 
     var wearCount: Int
     var lastWornDate: Date?
+    var canvasImagePath: String?
 
     // MARK: - Relationships
     @Relationship(deleteRule: .nullify, inverse: \ClothingItem.outfits)
@@ -40,6 +41,7 @@ final class Outfit {
         self.occasion = occasion
         self.wearCount = 0
         self.lastWornDate = nil
+        self.canvasImagePath = nil
         self.clothingItems = []
         self.wearEntries = []
     }
