@@ -7,6 +7,7 @@
 
 import SwiftUI
  
+// MARK: - CanvasItem
 struct CanvasItem: Identifiable {
     let id = UUID()
     let image: UIImage
@@ -16,7 +17,8 @@ struct CanvasItem: Identifiable {
     var rotation: Angle
     var zIndex: Double
 }
- 
+
+// MARK: - OutfitCanvasView
 struct OutfitCanvasView: View {
  
     @Bindable var viewModel: AddOutfitViewModel
@@ -35,6 +37,7 @@ struct OutfitCanvasView: View {
         Color(red: 0.17, green: 0.17, blue: 0.16),
     ]
  
+    // MARK: - Body
     var body: some View {
         VStack(spacing: 0) {
             canvas
@@ -64,6 +67,7 @@ struct OutfitCanvasView: View {
         .onAppear { setupItems() }
     }
  
+    // MARK: - Canvas
     private var canvas: some View {
         GeometryReader { _ in
             ZStack {
@@ -84,6 +88,7 @@ struct OutfitCanvasView: View {
         .frame(height: 420)
     }
  
+    // MARK: - Toolbar
     private var toolbar: some View {
         VStack(spacing: 0) {
             Divider()
@@ -132,6 +137,7 @@ struct OutfitCanvasView: View {
         }
     }
  
+    // MARK: - Setup
     private func setupItems() {
         var zIndex: Double = 0
         items = viewModel.selectedItems
@@ -173,6 +179,7 @@ struct OutfitCanvasView: View {
         }
     }
  
+    // MARK: - Render
     private func renderCanvas() -> UIImage {
         let size = CGSize(width: 358, height: 420)
         let renderer = UIGraphicsImageRenderer(size: size)
@@ -200,6 +207,7 @@ struct OutfitCanvasView: View {
         }
     }
  
+    // MARK: - Helpers
     private func itemBinding(for id: UUID) -> Binding<CanvasItem> {
         guard let index = items.firstIndex(where: { $0.id == id }) else { fatalError("CanvasItem not found") }
         return $items[index]
@@ -208,11 +216,22 @@ struct OutfitCanvasView: View {
     private func bringForward(id: UUID) {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }
         items[index].zIndex = (items.map(\.zIndex).max() ?? 0) + 1
+        normalizeZIndices()
     }
  
     private func sendBackward(id: UUID) {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }
         items[index].zIndex = (items.map(\.zIndex).min() ?? 0) - 1
+        normalizeZIndices()
+    }
+
+    private func normalizeZIndices() {
+        let sorted = items.sorted { $0.zIndex < $1.zIndex }
+        for (i, item) in sorted.enumerated() {
+            if let index = items.firstIndex(where: { $0.id == item.id }) {
+                items[index].zIndex = Double(i + 1)
+            }
+        }
     }
  
     private func deleteItem(id: UUID) {
@@ -221,6 +240,7 @@ struct OutfitCanvasView: View {
     }
 }
  
+// MARK: - CanvasItemView
 struct CanvasItemView: View {
  
     @Binding var item: CanvasItem
@@ -231,6 +251,7 @@ struct CanvasItemView: View {
     @GestureState private var scaleDelta: CGFloat = 1.0
     @GestureState private var rotationDelta: Angle = .zero
  
+    // MARK: - Body
     var body: some View {
         Image(uiImage: item.image)
             .resizable()
@@ -239,14 +260,7 @@ struct CanvasItemView: View {
             .scaleEffect(item.scale * scaleDelta)
             .rotationEffect(item.rotation + rotationDelta)
             .offset(x: item.position.width + dragDelta.width, y: item.position.height + dragDelta.height)
-            .overlay {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: 4)
-                        .stroke(Color.themeAccent, lineWidth: 1.5)
-                        .scaleEffect(item.scale * scaleDelta)
-                        .rotationEffect(item.rotation + rotationDelta)
-                }
-            }
+            .opacity(isSelected ? 0.75 : 1.0)
             .zIndex(item.zIndex)
             .onTapGesture { onSelect() }
             .gesture(DragGesture()
@@ -255,12 +269,14 @@ struct CanvasItemView: View {
                     item.position.width += v.translation.width
                     item.position.height += v.translation.height
                     onSelect()
-                })
+                }, including: isSelected ? .all : .none)
             .simultaneousGesture(MagnificationGesture()
                 .updating($scaleDelta) { v, s, _ in s = v }
-                .onEnded { v in item.scale = min(max(item.scale * v, 0.2), 3.0) })
+                .onEnded { v in item.scale = min(max(item.scale * v, 0.2), 3.0) },
+                including: isSelected ? .all : .none)
             .simultaneousGesture(RotationGesture()
                 .updating($rotationDelta) { v, s, _ in s = v }
-                .onEnded { v in item.rotation += v })
+                .onEnded { v in item.rotation += v },
+                including: isSelected ? .all : .none)
     }
 }
