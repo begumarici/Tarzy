@@ -76,7 +76,7 @@ struct OutfitSelectionView: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 NavigationLink {
-                    OutfitFinalizeView(viewModel: viewModel, existingOutfit: nil, isPresented: $isPresented)
+                    OutfitCanvasView(viewModel: viewModel, isPresented: $isPresented)
                 } label: {
                     Text("Next")
                         .fontWeight(.semibold)

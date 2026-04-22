@@ -14,6 +14,7 @@ struct OutfitCard: View {
     let occasion: Occasion?
     let showName: Bool
     let isCompact: Bool
+    let canvasImagePath: String?
     
     // Init for Saved Outfits (list view grid)
     init(outfit: Outfit, showName: Bool = true, isCompact: Bool = true) {
@@ -23,6 +24,7 @@ struct OutfitCard: View {
         self.occasion = outfit.occasion
         self.showName = showName
         self.isCompact = isCompact
+        self.canvasImagePath = outfit.canvasImagePath
     }
     
     // Init for Preview (finalize screen)
@@ -33,6 +35,7 @@ struct OutfitCard: View {
         self.occasion = nil
         self.showName = showName
         self.isCompact = isCompact
+        self.canvasImagePath = nil
     }
     
     // MARK: - Layout Constants
@@ -62,21 +65,26 @@ struct OutfitCard: View {
     // MARK: - Body
     var body: some View {
         VStack(spacing: 0) {
-            
-            // MARK: - Image Area
-            ZStack {
-                Color.themeSurface2
 
-                clothingStack
-                    .padding(.vertical, isCompact ? 15 : 20)
-                    .scaleEffect(isCompact ? 1.15 : 1.1)
+            if let path = canvasImagePath,
+               let img = ImageService.shared.loadImage(filename: path) {
+                Image(uiImage: img)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity)
+            } else {
+                ZStack {
+                    Color.themeSurface2
+                    clothingStack
+                        .padding(.vertical, isCompact ? 15 : 20)
+                        .scaleEffect(isCompact ? 1.15 : 1.1)
+                }
+                .frame(height: imageAreaHeight)
+                .frame(maxWidth: .infinity)
+                .clipped()
+                .overlay { accessoriesOverlay }
             }
-            .frame(height: imageAreaHeight)
-            .frame(maxWidth: .infinity)
-            .clipped()
-            .overlay { accessoriesOverlay }
-            
-            // MARK: - Info Section
+
             if showName { infoSection }
         }
         .background(Color.themeSurface)

@@ -34,6 +34,11 @@ struct OutfitFinalizeView: View {
                     
                     if let outfit = existingOutfit {
                         OutfitCard(outfit: outfit, showName: false, isCompact: false)
+                    } else if let snapshot = viewModel?.canvasSnapshot {
+                        Image(uiImage: snapshot)
+                            .resizable()
+                            .scaledToFit()
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
                     } else if let vm = viewModel {
                         OutfitCard(
                             items: Array(vm.selectedItems),
